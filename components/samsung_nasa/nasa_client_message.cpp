@@ -7,7 +7,16 @@ namespace esphome {
 namespace samsung_nasa {
 
 MessageSet MessageSet::decode(std::vector<uint8_t> &data, unsigned int index, int capacity, unsigned int packet_end) {
-  MessageSet set = MessageSet(((uint32_t) data[index] * 256U + (uint32_t) data[index + 1]));
+  // the payload ends before CRC and end byte: a packet declaring more messages than it holds must not be read past it.
+  // size = 0 means "does not fit", the caller stops there
+  const unsigned int end = packet_end - 3;
+  MessageSet set = MessageSet(index + 2 <= end ? (uint32_t) data[index] * 256U + (uint32_t) data[index + 1] : 0);
+  static const unsigned int LENGTH[] = {3, 4, 6, 2};  // by type: Enum, Variable, LongVariable, Structure
+  if (index + LENGTH[set.type] > end || (set.type == Structure && capacity != 1)) {
+    ESP_LOGE(TAG, "message 0x%04X does not fit in the packet (capacity %d)", set.messageNumber, capacity);
+    set.size = 0;
+    return set;
+  }
   switch (set.type) {
     case Enum:
       set.value = (int) data[index + 2];
@@ -23,10 +32,6 @@ MessageSet MessageSet::decode(std::vector<uint8_t> &data, unsigned int index, in
       set.size = 6;
       break;
     case Structure:
-      if (capacity != 1) {
-        ESP_LOGE(TAG, "structure messages can only have one message but is %d", capacity);
-        return set;
-      }
       Buffer buffer;
       set.size = (int) packet_end - (int) index - 3;  // 3 = CRC + end byte // use the packet end, not the buffer size: the buffer may already hold the next packet
       if (set.size < 2 || set.size - 2 > (int) sizeof(buffer.data)) {
