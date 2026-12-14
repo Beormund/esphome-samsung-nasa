@@ -81,6 +81,8 @@ DecodeResult Packet::decode(std::vector<uint8_t> &data) {
   messages.clear();
   for (int i = 1; i <= capacity; ++i) {
     MessageSet set = MessageSet::decode(data, cursor, capacity, size + 2);
+    if (set.size == 0)  // malformed packet: keep only the complete messages
+      break;
     messages.push_back(set);
     cursor += set.size;
   }
