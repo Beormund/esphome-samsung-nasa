@@ -100,7 +100,10 @@ bool NASA_Client::read_data() {
     return false;
     
   if (result.type == DecodeResultType::Discard) {
-    if (result.bytes == this->data_.size() && now - this->last_transmission_ < 1000)
+    // wait for more bytes only while the buffer holds no packet start: a packet that has been decoded and
+    // rejected is already counted and logged, decoding it again on every loop would count it again
+    if (result.bytes == this->data_.size() && this->data_[0] != 0x32 &&
+        now - this->last_transmission_ < 1000)
       return false;
   }
   
