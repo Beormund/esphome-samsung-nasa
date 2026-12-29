@@ -3,6 +3,7 @@ import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome.core import CORE
 from esphome.components import uart
+from esphome.components.sensor import FILTER_REGISTRY
 from esphome import pins
 from esphome.cpp_helpers import gpio_pin_expression
 from .nasa.const import (
@@ -11,6 +12,7 @@ from .nasa.const import (
     NASA_MODEL
 )
 from esphome.const import (
+    CONF_DELTA,
     CONF_ID, 
     CONF_FLOW_CONTROL_PIN
 )
@@ -64,6 +66,10 @@ NASA_SOURCE_ADDRESS = "source_address"
 NASA_AUTO_ADDRESS = "b0.ff.ff"
 auto_address_pattern = re.compile("62\\.xx\\.xx", re.IGNORECASE)
 address_pattern = re.compile("([0-9a-f]{2})(?:\\.[0-9a-f]{2}){2}", re.IGNORECASE)
+
+def validate_delta(value):
+    """Value of a delta filter; null = no delta filter."""
+    return None if value is None else FILTER_REGISTRY[CONF_DELTA].schema(value)
 
 def validate_source_address(value):
     value = cv.string_strict(value)
@@ -125,6 +131,8 @@ CONFIG_SCHEMA = cv.Schema(
             cv.Optional(NASA_ADDRESSED_READS, default=False): cv.boolean,
             cv.Optional(NASA_STRUCTURE_READS, default=False): cv.boolean,
             cv.Optional(NASA_SOURCE_ADDRESS, default="80.ff.00"): validate_source_address,
+            # delta filter for all sensors of the component that have none of their own
+            cv.Optional(CONF_DELTA): validate_delta,
             cv.Required(NASA_DEVICES): cv.ensure_list(device_schema),
             cv.Optional(NASA_MODEL, default="STANDARD"): cv.one_of(*MODELS, upper=True)
         }

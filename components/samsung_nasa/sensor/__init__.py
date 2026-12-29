@@ -3,8 +3,12 @@ import esphome.config_validation as cv
 from esphome.components import sensor
 from esphome.const import (
     CONF_DEFAULTS,
+    CONF_DELTA,
     CONF_FILTERS,
+    CONF_OR,
+    CONF_TYPE_ID,
 )
+from esphome.core import CORE
 from ..nasa.nasa import NASA_Sensor
 from ..nasa.nasa_labels import nasa_labels
 from ..nasa.const import (
@@ -15,6 +19,7 @@ from ..nasa.const import (
 )
 from .. import (
     nasa_item_base_schema,
+    validate_delta,
     NASA_CONTROLLER_ID,
     NASA_DEVICE_ID
 )
@@ -24,6 +29,8 @@ from ..nasa.sensors import sensors
 
 AUTO_LOAD = ["samsung_nasa"]
 DEPENDENCIES = ["samsung_nasa"]
+
+CONF_DELTA_FILTER_ID = "delta_filter_id"
 
 def validate(config):
     if NASA_FSV in config:
@@ -49,6 +56,8 @@ def validate(config):
             # --- FILTERS: merge filters safely ---
             default_filters = defaults.get(CONF_FILTERS, [])
             user_filters = config.get(CONF_FILTERS, [])
+            if CONF_DELTA in config:  # replaces a delta filter of the preset
+                default_filters = [f for f in default_filters if CONF_DELTA not in f]
 
             # use defensive copies
             filters = list(default_filters) + list(user_filters)
@@ -88,6 +97,14 @@ nasa_schema = cv.All(
     validate
 )
 
+def has_delta(filters):
+    return any(CONF_DELTA in f or has_delta(f.get(CONF_OR, [])) for f in filters)
+
+def validate_one_delta(config):
+    if CONF_DELTA in config and has_delta(config.get(CONF_FILTERS, [])):
+        raise cv.Invalid(f"Use either '{CONF_DELTA}' or a delta filter")
+    return config
+
 CONFIG_SCHEMA = cv.All(
     nasa_schema,
     sensor.sensor_schema(NASA_Sensor)
@@ -96,13 +113,31 @@ CONFIG_SCHEMA = cv.All(
             cv.GenerateID(): cv.declare_id(NASA_Sensor),
             cv.Required(NASA_MESSAGE): cv.hex_int,
             cv.Optional(NASA_FSV): FSV_NUMBER,
-            cv.Optional(CONF_FILTERS): sensor.validate_filters
+            cv.Optional(CONF_FILTERS): sensor.validate_filters,
+            cv.Optional(CONF_DELTA): validate_delta,
+            cv.GenerateID(CONF_DELTA_FILTER_ID): cv.declare_id(sensor.DeltaFilter)
         }
     )
-    .extend(nasa_item_base_schema)
+    .extend(nasa_item_base_schema),
+    validate_one_delta
 )
 
+def with_delta(config):
+    """Add the delta filter as the last one: 'delta' of the sensor, else the one of samsung_nasa."""
+    filters = config.get(CONF_FILTERS, [])
+    if CONF_DELTA in config:
+        delta = config[CONF_DELTA]
+    elif has_delta(filters):
+        return config
+    else:
+        delta = CORE.config["samsung_nasa"].get(CONF_DELTA)
+    if delta is None:
+        return config
+    delta_filter = {CONF_DELTA: delta, CONF_TYPE_ID: config[CONF_DELTA_FILTER_ID]}
+    return {**config, CONF_FILTERS: [*filters, delta_filter]}
+
 async def to_code(config):
+    config = with_delta(config)
     device = await cg.get_variable(config[NASA_DEVICE_ID])
     controller = await cg.get_variable(config[NASA_CONTROLLER_ID])
     var_sensor = await sensor.new_sensor(
