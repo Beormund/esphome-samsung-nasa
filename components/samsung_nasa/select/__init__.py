@@ -18,6 +18,7 @@ from ..nasa.const import (
     NASA_LAMBDA_TO,
     NASA_MESSAGE,
     NASA_MODE,
+    NASA_OFFSET,
     NASA_TYPE
 )
 from .. import (
@@ -53,6 +54,7 @@ def validate(config):
     config[NASA_MODE] = nasa_select[NASA_MODE]
     config[NASA_TYPE] = "select"
     entries = nasa_select[CONF_DEFAULTS]() | nasa_select[CONF_DATA]()
+    entries.pop(NASA_OFFSET)  # only used for the texts of read-only FSVs
     for key, value in entries.items():
         config[key] = value
     if (nasa_lambda_from := config.get(NASA_LAMBDA_FROM)) is not None:

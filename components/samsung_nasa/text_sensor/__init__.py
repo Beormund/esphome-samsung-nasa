@@ -5,6 +5,7 @@ from esphome.const import CONF_DEFAULTS, CONF_ID, CONF_NAME
 from ..nasa.nasa import NASA_TextSensor
 from ..nasa.nasa_labels import nasa_labels
 from ..nasa.const import (
+    NASA_FSV,
     NASA_LABEL,
     NASA_MAPPING,
     NASA_MESSAGE,
@@ -15,6 +16,7 @@ from .. import (
     NASA_CONTROLLER_ID,
     NASA_DEVICE_ID
 )
+from ..nasa.fsv_sensors import FSV_NUMBER, fsv_preset
 from ..nasa.text_sensors import text_sensors
 
 CONF_STRUCTURE_FORMAT = "structure_format"
@@ -48,11 +50,14 @@ AUTO_LOAD = ["samsung_nasa"]
 DEPENDENCIES = ["samsung_nasa"]
 
 def validate(config):
-    if NASA_MESSAGE not in config:
+    if NASA_FSV in config:
+        nasa_text_sensor = fsv_preset(config, "text_sensor")
+    elif NASA_MESSAGE in config:
+        nasa_text_sensor = text_sensors.get(config[NASA_MESSAGE])
+    else:
         return config
 
     nasa_message = config[NASA_MESSAGE]
-    nasa_text_sensor = text_sensors.get(nasa_message)
 
     # 1. Basic Defaults
     if nasa_text_sensor is not None:
@@ -100,7 +105,8 @@ def validate(config):
 
 CONFIG_SCHEMA = cv.All(
     cv.Schema({
-        cv.Required(NASA_MESSAGE): cv.hex_int,
+        cv.Optional(NASA_MESSAGE): cv.hex_int,
+        cv.Optional(NASA_FSV): FSV_NUMBER,
         cv.Optional(NASA_MAPPING): cv.Schema({cv.hex_int: cv.string_strict}),
         cv.Optional(CONF_STRUCTURE_FORMAT): cv.one_of(*STRUCTURE_FORMATS, lower=True),
         cv.Optional(CONF_NUMERIC_FORMAT): cv.one_of(*NUMERIC_FORMATS, lower=True),
@@ -111,6 +117,7 @@ CONFIG_SCHEMA = cv.All(
         {
             cv.GenerateID(): cv.declare_id(NASA_TextSensor),
             cv.Required(NASA_MESSAGE): cv.hex_int,
+            cv.Optional(NASA_FSV): FSV_NUMBER,
             cv.Optional(NASA_MAPPING): cv.Schema({cv.hex_int: cv.string_strict}),
             cv.Optional(CONF_STRUCTURE_FORMAT): cv.one_of(*STRUCTURE_FORMATS, lower=True),
             cv.Optional(CONF_NUMERIC_FORMAT): cv.one_of(*NUMERIC_FORMATS, lower=True),

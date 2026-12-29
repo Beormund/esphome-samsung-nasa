@@ -9,6 +9,7 @@ NASA_MESSAGE = "message"
 NASA_LAMBDA_FROM = "nasa_lambda_from"
 NASA_LAMBDA_TO = "nasa_lambda_to"
 NASA_MODEL = "model"
+NASA_OFFSET = "offset"
 
 CONTROLLER_MODE_STATUS = "STATUS"
 CONTROLLER_MODE_CONTROL = "CONTROL"
