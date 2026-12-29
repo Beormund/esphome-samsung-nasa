@@ -59,6 +59,9 @@ NASA_DEBUG_LOG_MESSAGES_RAW = "debug_log_messages_raw"
 NASA_DEBUG_LOG_UNDEFINED_MESSAGES = "debug_log_undefined_messages"
 NASA_ADDRESSED_READS = "addressed_reads"
 NASA_SOURCE_ADDRESS = "source_address"
+# The Wi-Fi kit can change its bus address: 62.xx.xx takes the address from the bus
+NASA_AUTO_ADDRESS = "b0.ff.ff"
+auto_address_pattern = re.compile("62\\.xx\\.xx", re.IGNORECASE)
 address_pattern = re.compile("([0-9a-f]{2})(?:\\.[0-9a-f]{2}){2}", re.IGNORECASE)
 
 def validate_source_address(value):
@@ -68,6 +71,11 @@ def validate_source_address(value):
     return value.lower()
 
 def device_validator(config):
+    if auto_address_pattern.fullmatch(config[NASA_DEVICE_ADDRESS]):
+        config[NASA_DEVICE_ADDRESS] = NASA_AUTO_ADDRESS
+        config[NASA_DEVICE_CLASS] = address_class(cv.hex_int(0x62))
+        cv._LOGGER.info("Auto configured NASA device 62.xx.xx as WIFI Kit unit, address detected on the bus")
+        return config
     if (m := address_pattern.match(config[NASA_DEVICE_ADDRESS])) is not None:
         group = m.group(1)
         address_class_hex = cv.hex_int(int(group,16))
@@ -213,7 +221,7 @@ async def request_write_as_to_code(config, action_id, template_arg, args):
     parent = await cg.get_variable(config[NASA_CONTROLLER_ID])
     device = await cg.get_variable(config[NASA_DEVICE_ID])
     var = cg.new_Pvariable(action_id, template_arg, parent)
-    cg.add(var.set_address(device.get_address()))
+    cg.add(var.set_device(device))
     cg.add(var.set_message(config["message"]))
     cg.add(var.set_data_type(WRITE_AS_DATA_TYPES[config["data_type"]]))
     template_val = await cg.templatable(config["value"], args, cg.int32)
@@ -238,7 +246,7 @@ async def send_structure_to_code(config, action_id, template_arg, args):
     parent = await cg.get_variable(config[NASA_CONTROLLER_ID])
     device = await cg.get_variable(config[NASA_DEVICE_ID])
     var = cg.new_Pvariable(action_id, template_arg, parent)
-    cg.add(var.set_address(device.get_address()))
+    cg.add(var.set_device(device))
     cg.add(var.set_message(config["message"]))
     cg.add(var.set_data_type(STRUCTURE_DATA_TYPES[config["data_type"]]))
     cg.add(var.set_payload(config["payload"]))

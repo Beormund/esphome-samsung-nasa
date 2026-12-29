@@ -36,10 +36,12 @@ class NASA_Controller : public PollingComponent {
     this->addressed_reads_ = value;
     this->nasa_client_->set_addressed_reads(value);
   }
-  void register_address(const std::string address) { addresses_.insert(address); }
+  void register_address(const std::string &address);
 
  protected:
   bool addressed_reads_{false};
+  // false (and a warning) for a write to a device whose address is not known yet
+  bool can_write_(const std::string &address, uint16_t number) const;
   std::map<std::string, NASA_Device *> devices_;
   std::set<std::string> addresses_;
   std::map<uint16_t, std::vector<NASA_Base *>> components_;

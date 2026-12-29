@@ -84,6 +84,18 @@ samsung_nasa:
 
 The nasa_client configuration options are to do with ensuring NASA message delivery via a retry mechansim. Thanks and acknowledgment go to atanasenko for the [retry mechanism.](https://github.com/omerfaruk-aran/esphome_samsung_hvac_bus/commit/1030af3bcc4f3dc688be643e0c2ae65b6401fcc5)
 
+### Wi-Fi kit address
+
+The Wi-Fi kit (class 62) can get another bus address, for example 62.00.91 and later 62.00.8e on the same unit. Sensors with a fixed address then stay unknown. With `62.xx.xx` the component takes over the address the kit currently uses:
+
+```yaml
+  devices:
+    - address: 62.xx.xx
+      id: nasa_wifi_kit
+```
+
+Until the kit has been heard, reads are sent to b0.ff.ff, which every device answers with its own address. Writes are not sent before the address is known. `62.xx.xx` is only for the Wi-Fi kit, and for one kit on the bus.
+
 ### Addressed reads
 
 ```yaml
@@ -713,7 +725,7 @@ The structure messages listed under [Structure messages](#structure-messages) ar
 | outdoor 10.00.00 | 0x0607 | serial number |
 | outdoor 10.00.00 | 0x0608, 0x060C | main micom, EEPROM |
 | outdoor 10.00.00 | 0x8601 | inverter micom |
-| Wi-Fi kit 62.00.91 | 0x061C | MAC address (payload: 1 zero byte; also answered as a broadcast read) |
+| Wi-Fi kit 62.00.xx | 0x061C | MAC address (payload: 1 zero byte; also answered as a broadcast read) |
 
 ```yaml
 script:

@@ -130,7 +130,7 @@ template<typename... Ts> class NASA_Request_Write_As_Action : public Action<Ts..
  public:
   explicit NASA_Request_Write_As_Action(NASA_Controller *controller) : controller_(controller) {}
 
-  void set_address(const std::string &address) { this->address_ = address; }
+  void set_device(const NASA_Device *device) { this->device_ = device; }
   void set_message(uint16_t message) { this->message_ = message; }
   void set_data_type(uint8_t data_type) { this->data_type_ = data_type; }
   TEMPLATABLE_VALUE(int32_t, value)
@@ -139,14 +139,14 @@ template<typename... Ts> class NASA_Request_Write_As_Action : public Action<Ts..
     const long value = this->value_.value(x...);
     if (debug_log_messages) {
       ESP_LOGI(TAG, "Request Write As Action: 0x%X = %ld to %s (data type %u)", this->message_, value,
-               this->address_.c_str(), (unsigned) this->data_type_);
+               this->device_->get_address().c_str(), (unsigned) this->data_type_);
     }
-    this->controller_->write_as(this->address_, this->message_, value, this->data_type_);
+    this->controller_->write_as(this->device_->get_address(), this->message_, value, this->data_type_);
   }
 
  protected:
   NASA_Controller *controller_;
-  std::string address_;
+  const NASA_Device *device_{nullptr};
   uint16_t message_{0};
   uint8_t data_type_{2};
 };
@@ -155,22 +155,22 @@ template<typename... Ts> class NASA_Send_Structure_Action : public Action<Ts...>
  public:
   explicit NASA_Send_Structure_Action(NASA_Controller *controller) : controller_(controller) {}
 
-  void set_address(const std::string &address) { this->address_ = address; }
+  void set_device(const NASA_Device *device) { this->device_ = device; }
   void set_message(uint16_t message) { this->message_ = message; }
   void set_data_type(uint8_t data_type) { this->data_type_ = data_type; }
   void set_payload(const std::vector<uint8_t> &payload) { this->payload_ = payload; }
 
   void play(const Ts &...x) override {
     if (debug_log_messages) {
-      ESP_LOGI(TAG, "Send Structure Action: 0x%X to %s (%u bytes)", this->message_, this->address_.c_str(),
-               (unsigned) this->payload_.size());
+      ESP_LOGI(TAG, "Send Structure Action: 0x%X to %s (%u bytes)", this->message_,
+               this->device_->get_address().c_str(), (unsigned) this->payload_.size());
     }
-    this->controller_->send_structure(this->address_, this->message_, this->data_type_, this->payload_);
+    this->controller_->send_structure(this->device_->get_address(), this->message_, this->data_type_, this->payload_);
   }
 
  protected:
   NASA_Controller *controller_;
-  std::string address_;
+  const NASA_Device *device_{nullptr};
   uint16_t message_{0};
   uint8_t data_type_{1};
   std::vector<uint8_t> payload_;
