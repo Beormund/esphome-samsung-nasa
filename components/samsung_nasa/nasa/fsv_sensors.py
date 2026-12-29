@@ -12,6 +12,7 @@ from esphome.const import (
     CONF_ICON,
     CONF_LAMBDA,
     CONF_OPTIONS,
+    CONF_STEP,
     CONF_UNIT_OF_MEASUREMENT,
     ENTITY_CATEGORY_DIAGNOSTIC,
     UNIT_KELVIN,
@@ -68,8 +69,8 @@ def number_preset(entry):
     unit = values[CONF_UNIT_OF_MEASUREMENT]
     defaults = {
         CONF_ICON: values[CONF_ICON],
-        # only scalings like * 0.1 or / 60.0 can give fractions
-        CONF_ACCURACY_DECIMALS: 1 if "." in values[NASA_LAMBDA_FROM] else 0,
+        # one decimal if the scaling (* 0.1, / 60.0) or the step allows values in between
+        CONF_ACCURACY_DECIMALS: 1 if "." in values[NASA_LAMBDA_FROM] or values[CONF_STEP] % 1 else 0,
     }
     if values[NASA_LAMBDA_FROM] != "return x;":
         defaults[CONF_FILTERS] = [{CONF_LAMBDA: Lambda(values[NASA_LAMBDA_FROM])}]

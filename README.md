@@ -347,7 +347,7 @@ binary_sensor:
     name: "Booster Heater"
 ```
 
-Unit, scaling, texts and icon come from the tables of the writable components. Values in the YAML take precedence: `unit_of_measurement`, `accuracy_decimals`, `entity_category` (default `diagnostic`) etc. replace the default, `filters:` are applied to the scaled value and `mapping:` replaces single texts. The wrong component is reported with the right one, e.g. `Wrong component for FSV 2041. Re-implement as text_sensor`.
+Unit, scaling, texts and icon come from the tables of the writable components. `accuracy_decimals` is 1 if the scaling or the step allows values in between, otherwise 0; it only sets the displayed decimals, the value itself is never rounded. Values in the YAML take precedence: `unit_of_measurement`, `accuracy_decimals`, `entity_category` (default `diagnostic`) etc. replace the default, `filters:` are applied to the scaled value and `mapping:` replaces single texts. The wrong component is reported with the right one, e.g. `Wrong component for FSV 2041. Re-implement as text_sensor`.
 
 An FSV can be used by both components at once, e.g. a `number` with `internal: true` for a lambda and a `sensor` for the display.
 
