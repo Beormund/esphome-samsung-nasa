@@ -99,6 +99,50 @@ Structures only appear when requested (e.g. by this component or the Wi-Fi kit).
 
 Related numeric message: `0x0025` from the Wi-Fi kit = multi-tenant number, 255 = not supported (not supported).
 
+### Calculated values and limits
+
+Checked with recorded values of one EHS Mono (AE260RNWMGG / AE140BXYDGG). Other models or firmware versions can differ.
+
+**Power and heat**
+
+| Message | Content |
+|---|---|
+| 0x8411 | outdoor unit only |
+| 0x4401 | estimate for the indoor unit in W: pump, controls and rated power of heaters that are on (FSV 3081-3083); not measured |
+| 0x8413 | 0x8411 + 0x4401, so backup and booster heater are included. Example with the booster heater on: 4387 = 1355 + 3032 W |
+| 0x8414 | 0x8413 added up, about 1 % lower because of rounding |
+| 0x4426 | flow (l/min) x (0x4238 - 0x4236) x 4.18 x 0.995 / 60 in kW, plus the rated power of heaters that are on; 0 while the difference is negative (defrost) |
+| 0x4427 | 0x4426 added up, about 0.6 % lower because of rounding |
+
+**Control values and states**
+
+| Message | Content |
+|---|---|
+| 0x8225 | target condensing temperature in heating, value / 10 = °C |
+| 0x827A | calculated superheat in K, not a sensor. Outdoor main micom 260310: max(0x820A, 0x8280) - 0x829F. With 220706 it matched 0x820A - 0x829F, but 0x8280 was always lower there, so a different calculation is not proven |
+| 0x4204 | water outlet 0x4238 - 2.0 K |
+| 0x82DE, 0x8283 | same sensor as 0x821C (0x8283 only when requested from 10.00.00, value / 10 = °C) |
+| 0x408A | 3 = hot water, 2 = heating in mode heat; 0 = off, and also while heating in mode auto |
+| 0x440E | bit field: bit 0 = indoor unit on, bit 1 = compressor running, bits 8-11 = operation mode (4 = heat, 14 = auto heat) |
+| 0x824C | counts while the compressor runs and restarts at every defrost; unit unknown |
+| 0x22F7 | bus load in % |
+
+0x824C and 0x8405 are stored in the EEPROM module of the outdoor unit: with a replacement module both were 0, with the
+original module back in place they had their old values.
+
+**Limits of the outdoor unit** (only answered when requested from 10.00.00)
+
+| Message | Value | Assumed meaning |
+|---|---|---|
+| 0x8289 | 680 - 13 x Ta | cooling, quiet mode |
+| 0x828A | 446 - 13 x Ta | heating, quiet mode |
+| 0x828B | 560 - 9 x Ta | cooling |
+| 0x828C | 422 - 11 x Ta | heating |
+| 0x828D-0x8291 | 60, 50, 85, 100, 65 (constant) | limits and percentages |
+| 0x8292 | 65-89, same as 0x8239 in all six comparisons | unknown |
+
+Ta = outdoor temperature in °C, checked from 2 to 14 °C; the unit is unknown.
+
 ## Message Numbers
 
 A complete overview of all NASA message numbers does not seem to be available. Some information can be found in file NASA.prc, which is part of the [SNET Pro service software](https://s3.amazonaws.com/samsung-files/Tech_Files/SNET+Pro+and+SNET+Pro+2+Service+Software/Snet+Pro+v1.5.3.zip). Additional information is available in file NasaConst.java, which is part of the 
@@ -231,7 +275,7 @@ Below tables show the available information from these files in a concise layout
 | 0x2012 | ENUM\_NM\_? <br/>-|     |
 | 0x2017 |-<br/>NASA\_COMMU\_MICOM\_LED |     |
 | 0x2018 |-<br/>NASA\_COMMU\_MICOM\_BUTTON |     |
-| 0x22F7 | VAR\_NM\_?? <br/>-| seen in NASA data from EHS Mono HT Quiet |
+| 0x22F7 | VAR\_NM\_?? <br/>-| Bus load in % <br/> seen in NASA data from EHS Mono HT Quiet |
 | 0x22F9 | VAR\_NM\_?? <br/>-|     |
 | 0x22FA | VAR\_NM\_?? <br/>-| seen in NASA data from EHS Mono HT Quiet |
 | 0x22FB | VAR\_NM\_?? <br/>-| seen in NASA data from EHS Mono HT Quiet |
@@ -555,7 +599,7 @@ Below tables show the available information from these files in a concise layout
 | 0x42F1 | VAR\_OUT\_COMP\_FREQ\_RATE\_CONTROL <br/>-| undocumented, taken from Pyton code |
 | 0x4301 | VAR\_IN\_?? <br/>-|     |
 | 0x4302 | VAR\_IN\_CAPACITY\_VENTILATION\_REQUEST <br/>-|     |
-| 0x4401 | LVAR\_IN\_?? <br/>-|     |
+| 0x4401 | LVAR\_IN\_?? <br/>-| Estimated power consumption of the indoor unit in W |
 | 0x4405 |-<br/>NASA\_GROUPCONTROL\_BIT1 |     |
 | 0x4406 |-<br/>NASA\_GROUPCONTROL\_BIT2 |     |
 | 0x4407 |-<br/>NASA\_GROUPCONTROL\_BIT3 |     |
@@ -772,7 +816,7 @@ Below tables show the available information from these files in a concise layout
 | 0x8277 | VAR\_OUT\_SENSOR\_CT2 <br/> NASA\_OUTDOOR\_CT2 | Compressor 2 current |
 | 0x8278 | VAR\_OUT\_SENSOR\_OCT1 <br/> NASA\_OUTDOOR\_OCT1 | Compressor OCT1 |
 | 0x8279 |-<br/>NASA\_OUTDOOR\_OCT2 |     |
-| 0x827A | VAR\_OUT\_CONTROL\_DSH1 <br/>-| Just for EHS HTU |
+| 0x827A | VAR\_OUT\_CONTROL\_DSH1 <br/>-| Just for EHS HTU <br/>Calculated superheat, see [above](#calculated-values-and-limits) |
 | 0x827E |-<br/>NASA\_OUTDOOR\_ODU\_CAPA3 |     |
 | 0x827F |-<br/>NASA\_OUTDOOR\_ODU\_CAPA4 |     |
 | 0x8280 | VAR\_OUT\_SENSOR\_TOP1 <br/> NASA\_OUTDOOR\_TOP\_SENSOR\_TEMP1 | Top1 |
@@ -857,8 +901,8 @@ Below tables show the available information from these files in a concise layout
 | 0x8410 | LVAR\_OUT\_?? <br/>-|     |
 | 0x8411 | LVAR\_OUT\_?? <br/> NASA\_OUTDOOR\_CONTROL\_WATTMETER\_1UNIT | Instantaneous power consumption of outdoor unit. <br/>One outdoor unit. Not used by the controller. It appears about every 135 seconds,<br/>so less often than 0x8413 |
 | 0x8412 |-<br/>NASA\_OUTDOOR\_CONTROL\_WATTMETER\_1UNIT\_ACCUM | Cumulative power consumption of outdoor unit. <br/>One outdoor unit. Not used by the controller. |
-| 0x8413 | LVAR\_OUT\_CONTROL\_WATTMETER\_1W\_1MIN\_SUM <br/> NASA\_OUTDOOR\_CONTROL\_WATTMETER\_ALL\_UNIT | Outdoor unit instantaneous power consumption. <br/>Sum of modules appears about every 30 seconds,<br/>not once in a minute |
-| 0x8414 | LVAR\_OUT\_?? <br/> NASA\_OUTDOOR\_CONTROL\_WATTMETER\_ALL\_UNIT\_ACCUM | Outdoor unit cumulative power consumption. Sum of modules | value is Wh, so do div 1000 |
+| 0x8413 | LVAR\_OUT\_CONTROL\_WATTMETER\_1W\_1MIN\_SUM <br/> NASA\_OUTDOOR\_CONTROL\_WATTMETER\_ALL\_UNIT | Instantaneous power consumption, outdoor unit and estimate for the indoor unit (0x8411 + 0x4401, see [above](#calculated-values-and-limits)). <br/>Sum of modules appears about every 30 seconds,<br/>not once in a minute |
+| 0x8414 | LVAR\_OUT\_?? <br/> NASA\_OUTDOOR\_CONTROL\_WATTMETER\_ALL\_UNIT\_ACCUM | Cumulative power consumption, 0x8413 added up. Sum of modules | value is Wh, so do div 1000 |
 | 0x8415 | LVAR\_OUT\_?? <br/> NASA\_OUTDOOR\_CONTROL\_WATTMETER\_TOTAL\_SUM | Total (indoor + outdoor) instantaneous power consumption | never seen in NASA data from EHS Mono HT Quiet |
 | 0x8416 | LVAR\_OUT\_?? <br/> NASA\_OUTDOOR\_CONTROL\_WATTMETER\_TOTAL\_SUM\_ACCUM | Total (indoor + outdoor) cumulative power consumption | never seen in NASA data from EHS Mono HT Quiet |
 | 0x8417 | LVAR\_OUT\_?? <br/> NASA\_OUTDOOR\_VARIABLE\_SETUP\_INFO |     |
