@@ -135,9 +135,9 @@ Checked with recorded values of one EHS Mono (AE260RNWMGG / AE140BXYDGG). Other 
 | 0x824C | counts while the compressor runs and restarts at every defrost; unit unknown |
 | 0x22F7 | bus load in % |
 
-The factor 8.6 of the capacities (0x4211, 0x4212, 0x8233, 0x82A8, 0x82A9) is a unit conversion: 1 kW = 860 kcal/h, the raw
-unit is 100 kcal/h. It does not depend on the size of the unit: 0x82E3 reports 140 = 14.0 kW, 14.0 x 8.6 = 120.4 gives the
-raw value 120, while 8.5 would give 119. No recordings of other sizes were available.
+The factor 8.6 of the capacities (0x4211, 0x4212, 0x8233, 0x82A8, 0x82A9) is plausible, but not yet confirmed on other models.
+It fits a unit conversion with 1 kW = 860 kcal/h and a raw unit of 100 kcal/h: on this unit 0x82E3 reports 140 = 14.0 kW,
+14.0 x 8.6 = 120.4 gives the raw value 120, while 8.5 would give 119. No recordings of other sizes were available.
 
 0x824C and 0x8405 are stored in the EEPROM module of the outdoor unit: with a replacement module both were 0, with the
 original module back in place they had their old values.
