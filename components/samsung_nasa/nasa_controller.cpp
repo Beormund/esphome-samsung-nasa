@@ -72,6 +72,21 @@ void NASA_Controller::setup() {
     this->read_from(entry.first, entry.second);
 }
 
+void NASA_Controller::register_address(const std::string &address) {
+  this->addresses_.insert(address);
+  for (auto const &pair : this->devices_) {
+    if (pair.second->update_address(address))
+      ESP_LOGI(TAG, "Device address detected: %s", address.c_str());
+  }
+}
+
+bool NASA_Controller::can_write_(const std::string &address, uint16_t number) const {
+  if (address != AUTO_ADDRESS)
+    return true;
+  ESP_LOGW(TAG, "0x%X not written: device address not detected yet", number);
+  return false;
+}
+
 void NASA_Controller::register_device(NASA_Device *device) { this->devices_.emplace(device->get_address(), device); }
 
 void NASA_Controller::register_component(NASA_Base *component) {
@@ -91,14 +106,20 @@ void NASA_Controller::read_from(const std::string &address, const std::vector<ui
 
 void NASA_Controller::send_structure(const std::string &address, uint16_t number, uint8_t type,
                                     const std::vector<uint8_t> &payload) {
+  if (type != (uint8_t) DataType::Read && !this->can_write_(address, number))
+    return;
   this->nasa_client_->publish_structure(address, number, (DataType) type, payload);
 }
 
 void NASA_Controller::write_as(const std::string &address, uint16_t number, long value, uint8_t type) {
+  if (!this->can_write_(address, number))
+    return;
   this->nasa_client_->publish_value(address, number, value, (DataType) type);
 }
 
 void NASA_Controller::write(const std::string &address, const uint16_t &number, long value) {
+  if (!this->can_write_(address, number))
+    return;
   this->nasa_client_->publish_request(address, number, value);
 }
 
@@ -109,7 +130,7 @@ void NASA_Controller::update() {
 
   ESP_LOGCONFIG(TAG, "Configured devices:");
   for (const auto &pair : devices_) {
-    auto address = pair.first;
+    auto address = pair.second->get_address();
     auto address_class = pair.second->get_address_class();
     auto it = AddressClass_Labels.find(address_class);
     auto label = (it != AddressClass_Labels.end()) ? it->second : "Other";
