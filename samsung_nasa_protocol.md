@@ -131,7 +131,7 @@ Checked with recorded values of one EHS Mono (AE260RNWMGG / AE140BXYDGG). Other 
 | 0x823F | **not** a valve step: constant 200 in more than 80,000 messages while 0x8229 moved between 0 and 2000; meaning unconfirmed |
 | 0x8229, 0x822E, 0x82FC | positions of the main, EVI and EVI solenoid expansion valve in steps, 0 to 2000 |
 | 0x82A8, 0x82A9 | 0 or 120, both always equal. 120 / 8.6 = 13.95 kW on this 14 kW unit |
-| 0x8405 | operating hours of the compressor; matched the hours counted from 0x8238 (94 / 94.5, 90 / 90.7, 125 / 125.3, 288 / 288.4 h). Went back by 1 h once after a power cut |
+| 0x8405 | operating hours of the compressor; matched the hours counted from 0x8238 (94 / 94.5, 90 / 90.7, 125 / 125.3, 288 / 288.4 h). Went back by 1 h once after the power had been switched off and on |
 | 0x824C | counts while the compressor runs and restarts at every defrost; unit unknown |
 | 0x22F7 | bus load in % |
 
