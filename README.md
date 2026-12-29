@@ -105,6 +105,15 @@ samsung_nasa:
 
 By default the read after boot is broadcast. Some units do not answer a broadcast read, for example when the unit address was changed (e.g. 20.01.00 after a MIM-B19N Modbus interface was fitted), so all values stay unknown until the unit sends them on its own. With `addressed_reads: true` the read after boot is sent to each configured device address instead, and the read that confirms a write goes to the device that was written to. Like broadcast reads, addressed reads are queued and sent in batches of 10 messages every 200 ms. Without the option nothing changes.
 
+### Structure reads
+
+```yaml
+samsung_nasa:
+  structure_reads: true
+```
+
+Structure messages such as serial number, model name or micom version are only sent when a device is asked for them. With `structure_reads: true` the component reads them once after boot for all text sensors whose message is listed under [Reading device information](#reading-device-information), so no script is needed. Each one needs its own request, they are sent one per second to the device address. Without the option nothing is sent after boot.
+
 ### Source address
 
 ```yaml
@@ -547,6 +556,8 @@ In the above automation FSV values are read 30 seconds after startup and then ev
 
 By default the read request is broadcast. With `addressed: true` the request is sent directly to the device each component belongs to, in batches of 10 messages per device. The default broadcast behaviour is unchanged.
 
+Text sensors for the structure messages under [Reading device information](#reading-device-information) can be listed as well. Their requests always go to the device, one per second.
+
 ```yaml
       - samsung_nasa.request_read:
           id: [fsv_2011, fsv_2012]
@@ -712,41 +723,41 @@ WARNING: `send_structure` sends whatever you give it. Only send the messages doc
 
 #### Reading device information
 
-The structure messages listed under [Structure messages](#structure-messages) are not sent on their own; they arrive only when a device on the bus asks for them. A read with 10 zero bytes is answered with the content (tested on an EHS Mono, all as data type `read`):
+The structure messages listed under [Structure messages](#structure-messages) are not sent on their own; they arrive only when a device on the bus asks for them. The component knows how to read these (tested on an EHS Mono, data type `read`, payload of zero bytes):
 
-| Device | Message | Content |
-|---|---|---|
-| indoor 20.00.00 | 0x0600, 0x0601, 0x0602, 0x0603 | product option / installation options |
-| indoor 20.00.00 | 0x0605 | location (empty if not set) |
-| indoor 20.00.00 | 0x0607 | serial number |
-| indoor 20.00.00 | 0x0608 | main micom |
-| outdoor 10.00.00 | 0x061A | product model name |
-| outdoor 10.00.00 | 0x0605 | location |
-| outdoor 10.00.00 | 0x0607 | serial number |
-| outdoor 10.00.00 | 0x0608, 0x060C | main micom, EEPROM |
-| outdoor 10.00.00 | 0x8601 | inverter micom |
-| Wi-Fi kit 62.00.xx | 0x061C | MAC address (payload: 1 zero byte; also answered as a broadcast read) |
+| Device | Message | Content | Payload |
+|---|---|---|---|
+| indoor 20.00.00 | 0x0600, 0x0601, 0x0602, 0x0603 | product option / installation options | 10 bytes |
+| indoor 20.00.00 | 0x0605 | location (empty if not set) | 10 bytes |
+| indoor 20.00.00 | 0x0607 | serial number | 10 bytes |
+| indoor 20.00.00 | 0x0608 | main micom | 10 bytes |
+| indoor 20.00.00 | 0x461E | error history | 5 bytes |
+| outdoor 10.00.00 | 0x061A | product model name | 10 bytes |
+| outdoor 10.00.00 | 0x0605 | location | 10 bytes |
+| outdoor 10.00.00 | 0x0607 | serial number | 10 bytes |
+| outdoor 10.00.00 | 0x0608, 0x060C | main micom, EEPROM | 10 bytes |
+| outdoor 10.00.00 | 0x8601 | inverter micom | 10 bytes |
+| outdoor 10.00.00 | 0x860A | base options | 1 byte |
+| outdoor 10.00.00 | 0x860F | equipment | 10 bytes |
+| Wi-Fi kit 62.00.xx | 0x061C | MAC address | 1 byte |
+
+With [`structure_reads: true`](#structure-reads) they are read once after boot. These values only change when a unit is replaced or updated, which means the bus is powered off and the ESP restarts anyway, so that is enough. To read one again at any time, use `samsung_nasa.request_read`:
 
 ```yaml
-script:
-  - id: read_device_info
-    mode: single
-    then:
-      - samsung_nasa.send_structure:
-          nasa_device_id: nasa_device_2   # outdoor unit 10.00.00
-          message: 0x061A
-          data_type: read
-          payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: nasa_device_1   # indoor unit 20.00.00
-          message: 0x0607
-          data_type: read
-          payload: [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
-      # ... one block per message from the table, 1.5 s apart
-```
+text_sensor:
+  - platform: samsung_nasa
+    message: 0x061A
+    nasa_device_id: nasa_device_2   # outdoor unit 10.00.00
+    name: "Model"
+    id: model_name
 
-These values only change when a unit is replaced or updated, which means the bus is powered off and the ESP restarts anyway, so reading them once after boot is enough.
+button:
+  - platform: template
+    name: Read model name
+    on_press:
+      - samsung_nasa.request_read:
+          id: model_name
+```
 
 #### Reading the error history when the error code changes
 

@@ -53,11 +53,20 @@ void NASA_Controller::setup() {
     }
     return result;
   });
+  this->structure_dispatcher_.setup();
+  this->structure_dispatcher_.register_receive_callback([this](std::vector<NASA_Base *> components) {
+    // the address is looked up now, not when queued: the Wi-Fi kit may have been detected meanwhile
+    for (auto *component : components)
+      this->send_structure(component->get_address(), component->get_message(), (uint8_t) DataType::Read,
+                           component->get_read_payload());
+  });
+  this->read_structures_();
   // Do an initial read request for all registered components
   if (!this->addressed_reads_) {
     std::vector<uint16_t> numbers;
     for (auto const &pair : this->components_) {
-      numbers.push_back(pair.first);
+      if (!this->reads_structure_(pair.second.front()))
+        numbers.push_back(pair.first);
     }
     this->read(numbers);
     return;
@@ -65,8 +74,10 @@ void NASA_Controller::setup() {
   // addressed_reads: one read per device, for units that do not answer the broadcast read
   std::map<std::string, std::vector<uint16_t>> by_address;
   for (auto const &pair : this->components_) {
-    for (auto *component : pair.second)
-      by_address[component->get_address()].push_back(pair.first);
+    for (auto *component : pair.second) {
+      if (!this->reads_structure_(component))
+        by_address[component->get_address()].push_back(pair.first);
+    }
   }
   for (auto &entry : by_address)
     this->read_from(entry.first, entry.second);
@@ -102,6 +113,27 @@ void NASA_Controller::read(const std::vector<uint16_t> &numbers) { this->nasa_cl
 
 void NASA_Controller::read_from(const std::string &address, const std::vector<uint16_t> &numbers) {
   this->nasa_client_->publish_read_to(address, numbers);
+}
+
+bool NASA_Controller::read_structure(NASA_Base *component) {
+  if (component->get_read_payload().empty())
+    return false;
+  this->structure_dispatcher_.push(component);
+  return true;
+}
+
+bool NASA_Controller::reads_structure_(NASA_Base *component) const {
+  return this->structure_reads_ && !component->get_read_payload().empty();
+}
+
+void NASA_Controller::read_structures_() {
+  for (auto const &pair : this->components_) {
+    std::set<std::string> addresses;  // several sensors on the same message and device need only one read
+    for (auto *component : pair.second) {
+      if (this->reads_structure_(component) && addresses.insert(component->get_address()).second)
+        this->read_structure(component);
+    }
+  }
 }
 
 void NASA_Controller::send_structure(const std::string &address, uint16_t number, uint8_t type,

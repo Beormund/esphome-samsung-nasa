@@ -58,6 +58,7 @@ NASA_DEBUG_LOG_MESSAGES = "debug_log_messages"
 NASA_DEBUG_LOG_MESSAGES_RAW = "debug_log_messages_raw"
 NASA_DEBUG_LOG_UNDEFINED_MESSAGES = "debug_log_undefined_messages"
 NASA_ADDRESSED_READS = "addressed_reads"
+NASA_STRUCTURE_READS = "structure_reads"
 NASA_SOURCE_ADDRESS = "source_address"
 # The Wi-Fi kit can change its bus address: 62.xx.xx takes the address from the bus
 NASA_AUTO_ADDRESS = "b0.ff.ff"
@@ -122,6 +123,7 @@ CONFIG_SCHEMA = cv.Schema(
             cv.Optional(NASA_DEBUG_LOG_MESSAGES_RAW, default=False): cv.boolean,
             cv.Optional(NASA_DEBUG_LOG_UNDEFINED_MESSAGES, default=False): cv.boolean,
             cv.Optional(NASA_ADDRESSED_READS, default=False): cv.boolean,
+            cv.Optional(NASA_STRUCTURE_READS, default=False): cv.boolean,
             cv.Optional(NASA_SOURCE_ADDRESS, default="80.ff.00"): validate_source_address,
             cv.Required(NASA_DEVICES): cv.ensure_list(device_schema),
             cv.Optional(NASA_MODEL, default="STANDARD"): cv.one_of(*MODELS, upper=True)
@@ -279,6 +281,7 @@ async def to_code(config):
     cg.add(controller.set_debug_log_messages_raw(config[NASA_DEBUG_LOG_MESSAGES_RAW]))
     cg.add(controller.set_debug_log_undefined_messages(config[NASA_DEBUG_LOG_UNDEFINED_MESSAGES]))
     cg.add(controller.set_addressed_reads(config[NASA_ADDRESSED_READS]))
+    cg.add(controller.set_structure_reads(config[NASA_STRUCTURE_READS]))
     cg.add(controller.set_source_address(config[NASA_SOURCE_ADDRESS]))
     for device in config[NASA_DEVICES]:
         var_device = cg.new_Pvariable(

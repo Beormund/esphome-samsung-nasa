@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 #include "nasa.h"
 #include "nasa_device.h"
 
@@ -23,6 +24,8 @@ class NASA_Base {
   virtual void on_receive(long value) = 0;
   // Structure messages (NASA type 3): payload without message number. Ignored unless a component overrides it.
   virtual void on_receive_structure(const uint8_t *data, uint8_t size) {}
+  // Payload of the read for a structure message, empty if the message is not read
+  virtual std::vector<uint8_t> get_read_payload() const { return {}; }
 
  protected:
   const std::string label_;
