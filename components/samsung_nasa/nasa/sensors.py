@@ -50,6 +50,9 @@ ICON_ALERT = "mdi:alert"
 ICON_HUMIDITY = "mdi:water-percent"
 ICON_FLOW = "mdi:water-circle"
 ICON_SINE_WAVE= "mdi:sine-wave"
+ICON_DEFROST = "mdi:snowflake-melt"
+ICON_GAUGE = "mdi:gauge"
+ICON_VALVE = "mdi:valve"
 UNIT_LITRES_PER_MIN = "L/min"
 UNIT_KILOPASCAL = "kPa"
 
@@ -83,7 +86,39 @@ def temp_sensor_defaults():
         [{CONF_LAMBDA: Lambda("return (int16_t)x;")}, {CONF_MULTIPLY: 0.1}]        
     )
 
+# Valve position in steps (0 - 2000), 65535 = not available
+def valve_defaults():
+    return sensor_defaults(
+        icon=ICON_VALVE,
+        state_class=STATE_CLASS_MEASUREMENT,
+        entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
+        filters=[{CONF_LAMBDA: Lambda("return x == 65535 ? NAN : x;")}]
+    )
+
 sensors = {
+    # Without an error the outdoor unit can switch between 0 and 65535 all the time,
+    # so 65535 is dropped and the last code stays
+    0x0202: {
+        NASA_LABEL: "VAR_AD_ERROR_CODE1",
+        NASA_MODE: CONTROLLER_MODE_STATUS,
+        CONF_DEFAULTS: sensor_defaults(
+            icon=ICON_ALERT,
+            entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
+            filters=[{"filter_out": 65535}]
+        )
+    },
+    # Bus load of the device that sends it
+    0x22F7: {
+        NASA_LABEL: "VAR_NM___",
+        NASA_MODE: CONTROLLER_MODE_STATUS,
+        CONF_DEFAULTS: sensor_defaults(
+            unit_of_measurement=UNIT_PERCENT,
+            icon=ICON_GAUGE,
+            state_class=STATE_CLASS_MEASUREMENT,
+            entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
+            filters=[{CONF_LAMBDA: Lambda("return x > 100 ? NAN : x;")}]
+        )
+    },
     0x24FC: {
         NASA_LABEL: "LVAR_NM_OUT_SENSOR_VOLTAGE",
         NASA_MODE: CONTROLLER_MODE_STATUS,
@@ -166,6 +201,11 @@ sensors = {
         CONF_DEFAULTS: temp_sensor_defaults()
     },
     # Capacity request/absolute: kW = raw / 8.6 (EHS Mono 14 kW: 120 -> 13.95 kW); 32767 = not available
+    0x420C: {
+        NASA_LABEL: "NASA_INDOOR_OUTER_TEMP",
+        NASA_MODE: CONTROLLER_MODE_STATUS,
+        CONF_DEFAULTS: temp_sensor_defaults()
+    },
     0x4211: {
         NASA_LABEL: "VAR_IN_CAPACITY_REQUEST",
         NASA_MODE: CONTROLLER_MODE_STATUS,
@@ -271,6 +311,29 @@ sensors = {
             state_class=STATE_CLASS_MEASUREMENT            
         )
     },
+    # Estimated (not measured) power of the indoor unit including the heaters
+    0x4401: {
+        NASA_LABEL: "LVAR_IN___",
+        NASA_MODE: CONTROLLER_MODE_STATUS,
+        CONF_DEFAULTS: sensor_defaults(
+            unit_of_measurement=UNIT_WATT,
+            icon=ICON_FLASH,
+            device_class=DEVICE_CLASS_POWER,
+            state_class=STATE_CLASS_MEASUREMENT,
+            filters=[{CONF_LAMBDA: Lambda("return x < 0 ? NAN : x;")}]
+        )
+    },
+    # Error code in the low 16 bits; bits 16-23 carry an additional value of unconfirmed meaning.
+    # From 2^24 on a float no longer holds every raw value exactly, so the code would not be reliable
+    0x440F: {
+        NASA_LABEL: "NASA_ERROR_INOUT",
+        NASA_MODE: CONTROLLER_MODE_STATUS,
+        CONF_DEFAULTS: sensor_defaults(
+            icon=ICON_ALERT,
+            entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
+            filters=[{CONF_LAMBDA: Lambda("return x < 0 || x >= 16777216 ? NAN : (float) ((uint32_t) x & 0xFFFF);")}]
+        )
+    },
     0x4423: {
         NASA_LABEL: "LVAR_IN_MINS_SINCE_INST",
         NASA_MODE: CONTROLLER_MODE_STATUS,
@@ -334,6 +397,15 @@ sensors = {
         NASA_MODE: CONTROLLER_MODE_STATUS,
         CONF_DEFAULTS: sensor_defaults()
     },    
+    # 0 = no defrost. 255 has only been seen from units that do not know the message
+    0x8062: {
+        NASA_LABEL: "NASA_OUTDOOR_LOGICAL_DEFROST_STEP",
+        NASA_MODE: CONTROLLER_MODE_STATUS,
+        CONF_DEFAULTS: sensor_defaults(
+            icon=ICON_DEFROST,
+            entity_category=ENTITY_CATEGORY_DIAGNOSTIC
+        )
+    },
     0x8204: {
         NASA_LABEL: "VAR_OUT_SENSOR_AIROUT",
         NASA_MODE: CONTROLLER_MODE_STATUS,
@@ -401,6 +473,22 @@ sensors = {
         NASA_LABEL: "VAR_OUT_SENSOR_EVIOUT",
         NASA_MODE: CONTROLLER_MODE_STATUS,
         CONF_DEFAULTS: temp_sensor_defaults()
+    },
+    # Target condensing temperature in heating
+    0x8225: {
+        NASA_LABEL: "VAR_OUT___",
+        NASA_MODE: CONTROLLER_MODE_STATUS,
+        CONF_DEFAULTS: temp_sensor_defaults()
+    },
+    0x8229: {
+        NASA_LABEL: "VAR_OUT_LOAD_OUTEEV1",
+        NASA_MODE: CONTROLLER_MODE_STATUS,
+        CONF_DEFAULTS: valve_defaults()
+    },
+    0x822E: {
+        NASA_LABEL: "VAR_OUT_LOAD_EVIEEV",
+        NASA_MODE: CONTROLLER_MODE_STATUS,
+        CONF_DEFAULTS: valve_defaults()
     },
     0x8235: {
         NASA_LABEL: "VAR_OUT_ERROR_CODE",
@@ -478,6 +566,27 @@ sensors = {
             filters=[{CONF_MULTIPLY: 0.1}]
         )
     },
+    # 255 is a regular value: no defrost in progress
+    0x8247: {
+        NASA_LABEL: "NASA_OUTDOOR_DEFROST_STEP",
+        NASA_MODE: CONTROLLER_MODE_STATUS,
+        CONF_DEFAULTS: sensor_defaults(
+            icon=ICON_DEFROST,
+            entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
+            filters=[{CONF_LAMBDA: Lambda("return x == 65535 ? NAN : x;")}]
+        )
+    },
+    0x8278: {
+        NASA_LABEL: "VAR_OUT_SENSOR_OCT1",
+        NASA_MODE: CONTROLLER_MODE_STATUS,
+        CONF_DEFAULTS: temp_sensor_defaults()
+    },
+    # Same sensor as 0x821C
+    0x8283: {
+        NASA_LABEL: "VAR_OUT___",
+        NASA_MODE: CONTROLLER_MODE_STATUS,
+        CONF_DEFAULTS: temp_sensor_defaults()
+    },
     0x8287: {
         NASA_LABEL: "VAR_OUT_INSTALL_CAPA",
         NASA_MODE: CONTROLLER_MODE_STATUS,
@@ -537,6 +646,24 @@ sensors = {
         NASA_LABEL: "VAR_OUT_SENSOR_TW2",
         NASA_MODE: CONTROLLER_MODE_STATUS,
         CONF_DEFAULTS: temp_sensor_defaults()
+    },
+    0x82FC: {
+        NASA_LABEL: "VAR_OUT_LOAD_EVI_SOL_EEV",
+        NASA_MODE: CONTROLLER_MODE_STATUS,
+        CONF_DEFAULTS: valve_defaults()
+    },
+    # Operating hours of the compressor, stored in the EEPROM module of the outdoor unit
+    0x8405: {
+        NASA_LABEL: "NASA_OUTDOOR_COMP1_RUNNING_TIME",
+        NASA_MODE: CONTROLLER_MODE_STATUS,
+        CONF_DEFAULTS: sensor_defaults(
+            unit_of_measurement="h",
+            icon=ICON_TIMELAPSE,
+            device_class=DEVICE_CLASS_DURATION,
+            state_class=STATE_CLASS_TOTAL_INCREASING,
+            entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
+            filters=[{CONF_LAMBDA: Lambda("return x < 0 ? NAN : x;")}]
+        )
     },
     0x8411: {
         NASA_LABEL: "NASA_OUTDOOR_CONTROL_WATTMETER_1UNIT",
