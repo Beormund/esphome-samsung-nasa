@@ -109,9 +109,9 @@ Checked with recorded values of one EHS Mono (AE260RNWMGG / AE140BXYDGG). Other 
 |---|---|
 | 0x8411 | outdoor unit only |
 | 0x4401 | estimate for the indoor unit in W: pump, controls and rated power of heaters that are on (FSV 3081-3083); not measured |
-| 0x8413 | 0x8411 + 0x4401, so backup and booster heater are included. Example with the booster heater on: 4387 = 1355 + 3032 W |
+| 0x8413 | raw value in W: 0x8411 + 0x4401 (estimate for the indoor unit), so backup and booster heater are included. Example with the booster heater on: 4387 = 1355 + 3032 W |
 | 0x8414 | 0x8413 added up, about 1 % lower because of rounding |
-| 0x4426 | flow (l/min) x (0x4238 - 0x4236) x 4.18 x 0.995 / 60 in kW, plus the rated power of heaters that are on; 0 while the difference is negative (defrost) |
+| 0x4426 | raw value in W: flow (l/min) x (0x4238 - 0x4236) x 4.18 x 0.995 / 60 x 1000, plus the rated power of heaters that are on; 0 while the difference is negative (defrost) |
 | 0x4427 | 0x4426 added up, about 0.6 % lower because of rounding |
 
 **Control values and states**
@@ -123,7 +123,7 @@ Checked with recorded values of one EHS Mono (AE260RNWMGG / AE140BXYDGG). Other 
 | 0x4204 | water outlet 0x4238 - 2.0 K |
 | 0x82DE, 0x8283 | same sensor as 0x821C (0x8283 only when requested from 10.00.00, value / 10 = °C) |
 | 0x408A | 3 = hot water, 2 = heating in mode heat; 0 = off, and also while heating in mode auto |
-| 0x440E | bit field: bit 0 = indoor unit on, bit 1 = compressor running, bits 8-11 = operation mode (4 = heat, 14 = auto heat) |
+| 0x440E | bit field: bit 0 = heating or hot water on, bit 1 appears to indicate thermo demand (matched 0x4028 in 806 of 861 messages, the other 55 are unexplained; matched the running compressor only in 485), bits 8-11 = operation mode (4 = heat, 14 = auto heat) |
 | 0x440F | error code of the indoor unit in the low 16 bits. Bits 16-23 were 0 with E202 and E438 and 1 with E101 (raw 65637) and E919 (raw 66455); their meaning is unconfirmed |
 | 0x0202 | error code; without an error the outdoor unit can switch between 0 and 65535 |
 | 0x8247 | defrost step, 255 = no defrost in progress |
@@ -630,8 +630,8 @@ Below tables show the available information from these files in a concise layout
 | 0x4420 | LVAR\_IN\_ETO\_HEAT\_CONTROL\_DATA <br/>-|     |
 | 0x4423 | LVAR\_IN\_?? <br/>-| Minutes since installation <br/> seen in NASA data from EHS Mono HT Quiet |
 | 0x4424 | LVAR\_IN\_?? <br/>-| Minutes active <br/> seen in NASA data from EHS Mono HT Quiet |
-| 0x4426 | LVAR\_IN\_?? <br/>-| Generated power last minute |
-| 0x4427 | LVAR\_IN\_?? <br/>-| Total generated power |
+| 0x4426 | LVAR\_IN\_?? <br/>-| Heat output, raw value in W |
+| 0x4427 | LVAR\_IN\_?? <br/>-| Total generated energy |
 | 0x4604 | STR\_IN\_INSTALL\_INDOOR\_SETUP\_INFO <br/> NASA\_INDOOR\_ABLE\_FUNCTION |     |
 | 0x4608 |-<br/>NASA\_INDOOR\_SETTING\_MIN\_MAX\_TEMP |     |
 | 0x4619 |-<br/>NASA\_EHS\_SETTING\_MIN\_MAX\_TEMP |     |
@@ -639,7 +639,7 @@ Below tables show the available information from these files in a concise layout
 | 0x461C |-<br/>NASA\_AHUPANEL\_AHUKIT\_ADDRESS |     |
 | 0x461D |-<br/>NASA\_AHUPANEL\_PANEL\_OPTION |     |
 | 0x461E | STR\_IN\_ERROR\_HISTORY\_FOR\_HASS <br/>-| Structure Type |
-| 0x8000 | ENUM\_OUT\_OPERATION\_SERVICE\_OP <br/>-| Indoor unit defrost operation steps <br/> 2 Heating test run, 3 Pump out, 13 Cooling test run, 14 Pump down |
+| 0x8000 | ENUM\_OUT\_OPERATION\_SERVICE\_OP <br/>-| Service operation <br/> 2 Heating test run, 3 Pump out, 13 Cooling test run, 14 Pump down |
 | 0x8001 | ENUM\_OUT\_OPERATION\_ODU\_MODE <br/> NASA\_OUTDOOR\_OPERATION\_STATUS | Outdoor Driving Mode <br/> 0 OP\_STOP,<br/>  1 OP\_SAFETY,<br/>  2 OP\_NORMAL,<br/>  3 OP\_BALANCE,<br/>  4 OP\_RECOVERY,<br/>  5 OP\_DEICE,<br/>  6 OP\_COMPDOWN,<br/>  7 OP\_PROHIBIT,<br/>  8 OP\_LINEJIG,<br/>  9 OP\_PCBJIG,<br/>  10 OP\_TEST,<br/>  11 OP\_CHARGE,<br/>  12 OP\_PUMPDOWN,<br/>  13 OP\_PUMPOUT,<br/>  14 OP\_VACCUM,<br/>  15 OP\_CALORYJIG,<br/>  16 OP\_PUMPDOWNSTOP,<br/>  17 OP\_SUBSTOP,<br/>  18 OP\_CHECKPIPE,<br/>  19 OP\_CHECKREF,<br/>  20 OP\_FPTJIG,<br/>  21 OP\_NONSTOP\_HEAT\_COOL\_CHANGE,<br/>  22 OP\_AUTO\_INSPECT,<br/>  23 OP\_ELECTRIC\_DISCHARGE,<br/>  24 OP\_SPLIT\_DEICE,<br/>  25 OP\_INVETER\_CHECK,<br/>  26 OP\_NONSTOP\_DEICE,<br/>  27 OP\_REM\_TEST,<br/>  28 OP\_RATING,<br/>  29 OP\_PC\_TEST,<br/>  30 OP\_PUMPDOWN\_THERMOOFF,<br/>  31 OP\_3PHASE\_TEST,<br/>  32 OP\_SMARTINSTALL\_TEST,<br/>  33 OP\_DEICE\_PERFORMANCE\_TEST,<br/>  34 OP\_INVERTER\_FAN\_PBA\_CHECK,<br/>  35 OP\_AUTO\_PIPE\_PAIRING,<br/>  36 OP\_AUTO\_CHARGE |
 | 0x8002 | ENUM\_OUT\_?? <br/>-|     |
 | 0x8003 | ENUM\_OUT\_OPERATION\_HEATCOOL <br/> NASA\_OUTDOOR\_OPERATION\_MODE | Outdoor unit cooling/heating mode <br/> 1 Cool, 2 Heat, 3 CoolMain, 4 HeatMain |
@@ -892,8 +892,8 @@ Below tables show the available information from these files in a concise layout
 | 0x82DC | VAR\_OUT\_?? <br/>-|     |
 | 0x82DD | VAR\_OUT\_?? <br/>-|     |
 | 0x82DE | VAR\_OUT\_SENSOR\_EVAIN <br/> NASA\_OUTDOOR\_EVA\_IN | Eva In for EHS |
-| 0x82DF | VAR\_OUT\_SENSOR\_TW1 <br/> NASA\_OUTDOOR\_TW1\_TEMP | Water In 1 for EHS |
-| 0x82E0 | VAR\_OUT\_SENSOR\_TW2 <br/> NASA\_OUTDOOR\_TW2\_TEMP | Water In 2 for EHS |
+| 0x82DF | VAR\_OUT\_SENSOR\_TW1 <br/> NASA\_OUTDOOR\_TW1\_TEMP | Water In for EHS (Tw1), corresponds to 0x4236 |
+| 0x82E0 | VAR\_OUT\_SENSOR\_TW2 <br/> NASA\_OUTDOOR\_TW2\_TEMP | Water Out for EHS (Tw2), corresponds to 0x4238 |
 | 0x82E1 | VAR\_OUT\_?? <br/>-|     |
 | 0x82E3 | VAR\_OUT\_PRODUCT\_OPTION\_CAPA <br/>-| Outdoor unit product option capacity <br/>(based on 0.1Kw) for EHS |
 | 0x82E7 | VAR\_OUT\_SENSOR\_TOTAL\_SUCTION <br/>-| Total Suction Sensor <br/> Min -41, Max 150 |
@@ -918,8 +918,8 @@ Below tables show the available information from these files in a concise layout
 | 0x8410 | LVAR\_OUT\_?? <br/>-|     |
 | 0x8411 | LVAR\_OUT\_?? <br/> NASA\_OUTDOOR\_CONTROL\_WATTMETER\_1UNIT | Instantaneous power consumption of outdoor unit. <br/>One outdoor unit. Not used by the controller. It appears about every 135 seconds,<br/>so less often than 0x8413 |
 | 0x8412 |-<br/>NASA\_OUTDOOR\_CONTROL\_WATTMETER\_1UNIT\_ACCUM | Cumulative power consumption of outdoor unit. <br/>One outdoor unit. Not used by the controller. |
-| 0x8413 | LVAR\_OUT\_CONTROL\_WATTMETER\_1W\_1MIN\_SUM <br/> NASA\_OUTDOOR\_CONTROL\_WATTMETER\_ALL\_UNIT | Instantaneous power consumption, outdoor unit and estimate for the indoor unit (0x8411 + 0x4401, see [above](#calculated-values-and-limits)). <br/>Sum of modules appears about every 30 seconds,<br/>not once in a minute |
-| 0x8414 | LVAR\_OUT\_?? <br/> NASA\_OUTDOOR\_CONTROL\_WATTMETER\_ALL\_UNIT\_ACCUM | Cumulative power consumption, 0x8413 added up. Sum of modules | value is Wh, so do div 1000 |
+| 0x8413 | LVAR\_OUT\_CONTROL\_WATTMETER\_1W\_1MIN\_SUM <br/> NASA\_OUTDOOR\_CONTROL\_WATTMETER\_ALL\_UNIT | Instantaneous power consumption, raw value in W, outdoor unit and estimate for the indoor unit (0x8411 + 0x4401, see [above](#calculated-values-and-limits)). <br/>Sum of modules appears about every 30 seconds,<br/>not once in a minute |
+| 0x8414 | LVAR\_OUT\_?? <br/> NASA\_OUTDOOR\_CONTROL\_WATTMETER\_ALL\_UNIT\_ACCUM | Cumulative energy consumption, 0x8413 added up. Sum of modules | value is Wh, so do div 1000 |
 | 0x8415 | LVAR\_OUT\_?? <br/> NASA\_OUTDOOR\_CONTROL\_WATTMETER\_TOTAL\_SUM | Total (indoor + outdoor) instantaneous power consumption | never seen in NASA data from EHS Mono HT Quiet |
 | 0x8416 | LVAR\_OUT\_?? <br/> NASA\_OUTDOOR\_CONTROL\_WATTMETER\_TOTAL\_SUM\_ACCUM | Total (indoor + outdoor) cumulative power consumption | never seen in NASA data from EHS Mono HT Quiet |
 | 0x8417 | LVAR\_OUT\_?? <br/> NASA\_OUTDOOR\_VARIABLE\_SETUP\_INFO |     |
@@ -1396,8 +1396,8 @@ Below tables show the available information from these files in a concise layout
 | 0x4420 | LVAR | false |     |
 | 0x4423 | LVAR |     |     |
 | 0x4424 | LVAR |     |     |
-| 0x4426 | LVAR | false | kW  <br/> division by 1000 |
-| 0x4427 | LVAR | false | kW  <br/> division by 1000 |
+| 0x4426 | LVAR | false | raw value in W <br/> division by 1000 = kW |
+| 0x4427 | LVAR | false | raw value in Wh <br/> division by 1000 = kWh |
 | 0x4604 | STR |     |     |
 | 0x4608 |     |     |     |
 | 0x4619 |     |     |     |
@@ -1684,8 +1684,8 @@ Below tables show the available information from these files in a concise layout
 | 0x8410 | LVAR |     |     |
 | 0x8411 | LVAR |     |     |
 | 0x8412 |     |     |     |
-| 0x8413 | LVAR | false | kW  <br/> division by 1000 |
-| 0x8414 | LVAR | false | kW  <br/> division by 1000 |
+| 0x8413 | LVAR | false | raw value in W <br/> division by 1000 = kW |
+| 0x8414 | LVAR | false | raw value in Wh <br/> division by 1000 = kWh |
 | 0x8415 | LVAR |     |     |
 | 0x8416 | LVAR |     |     |
 | 0x8417 | LVAR |     |     |
