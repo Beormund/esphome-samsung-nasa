@@ -60,16 +60,16 @@ void MessageSet::encode(std::vector<uint8_t> &data) {
       data.push_back((uint8_t) value);
       break;
     case Variable:
-      if (value < 0)
-        value += 65535;
-      data.push_back((uint8_t) (value >> 8) & 0xff);
+      // big endian, negative values as two's complement
+      data.push_back((uint8_t) ((value >> 8) & 0xff));
       data.push_back((uint8_t) (value & 0xff));
       break;
     case LongVariable:
-      data.push_back((uint8_t) (value & 0x000000ff));
-      data.push_back((uint8_t) ((value & 0x0000ff00) >> 8));
-      data.push_back((uint8_t) ((value & 0x00ff0000) >> 16));
-      data.push_back((uint8_t) ((value & 0xff000000) >> 24));
+      // big endian like decode()
+      data.push_back((uint8_t) ((value >> 24) & 0xff));
+      data.push_back((uint8_t) ((value >> 16) & 0xff));
+      data.push_back((uint8_t) ((value >> 8) & 0xff));
+      data.push_back((uint8_t) (value & 0xff));
       break;
     case Structure:
       for (int i = 0; i < structure.size; i++) {
