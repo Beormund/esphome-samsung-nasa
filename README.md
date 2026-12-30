@@ -441,7 +441,7 @@ Here is the python entry that configures the above DHW Temperature sensor:
 |-----------|-------------------------------------------|-----------------------------------------|
 | 0x0202    | VAR_AD_ERROR_CODE1                        | Error code (65535 is ignored)           |
 | 0x22F7    | VAR_NM___                                 | Bus load of the device (%)              |
-| 0x24FC    | LVAR_NM_OUT_SENSOR_VOLTAGE                | Heat pump voltage                       |
+| 0x24FC    | LVAR_NM___                                | Telegrams sent since the last report    |
 | 0x4002    | ENUM_IN_OPERATION_MODE_REAL               | Current operation mode                  |
 | 0x4038    | ENUM_IN_STATE_HUMIDITY_PERCENT            | Only available with A/C units           |
 | 0x4067    | ENUM_IN_3WAY_VALVE                        | DHW valve (0=heat, 1=tank)              |
@@ -514,7 +514,7 @@ Here is the python entry that configures the above DHW Temperature sensor:
 
 Bear in mind that VAR_OUT type NASA Labels mean that you will need to assign the outdoor device to the component as it is the external heat pump unit that reports this data.
 
-Values that stand for "not available" are reported as unknown (65535 for valves and 0x8247, more than 100 % for the bus load). In temperatures 65535 cannot be filtered: it is also the regular raw value of -0.1 °C. A device answers with it when it does not know the message, so assign the sensor to the right device. 0x0202 and 0x22F7 are reported by both units.
+Values that stand for "not available" are reported as unknown (65535 for valves and 0x8247, more than 100 % for the bus load). In temperatures 65535 cannot be filtered: it is also the regular raw value of -0.1 °C. A device answers with it when it does not know the message, so assign the sensor to the right device. 0x0202, 0x22F7 and 0x24FC are reported by both units.
 
 0x8405 is stored in the EEPROM module of the outdoor unit and starts again with a different value when the module is replaced. Home Assistant treats a lower value as a reset, but adds the difference when the count jumps up to the value of another module.
 
@@ -527,6 +527,8 @@ If you already use one of them:
 - Remove your own `multiply` or `lambda` filter that converts the raw value. Your filters run after the automatic ones, so the value would be converted twice.
 - Your own `unit_of_measurement`, `device_class`, `state_class`, `accuracy_decimals`, `icon` and `entity_category` still take precedence.
 - A sensor without filters of its own now reports the converted value instead of the raw value, for example 41.2 instead of 412 for 0x8225.
+
+0x24FC is no longer configured as a voltage. It is the number of telegrams the device has sent since it last reported this message. The unit changes from V to none, so Home Assistant asks what to do with the old statistics.
 
 ### Raw values
 

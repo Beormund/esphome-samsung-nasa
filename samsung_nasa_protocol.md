@@ -134,6 +134,11 @@ Checked with recorded values of one EHS Mono (AE260RNWMGG / AE140BXYDGG). Other 
 | 0x8405 | operating hours of the compressor; matched the hours counted from 0x8238 (94 / 94.5, 90 / 90.7, 125 / 125.3, 288 / 288.4 h). Went back by 1 h once after the power had been switched off and on |
 | 0x824C | counts while the compressor runs and restarts at every defrost; unit unknown |
 | 0x22F7 | bus load in % |
+| 0x24FC | telegrams the device has sent since it last reported this message, not a voltage |
+
+0x24FC was compared with a bus recording: in 131 completely recorded intervals of about 190 s (306 to 985 telegrams of the
+outdoor unit) the difference to the counted telegrams was 0 in the median and -1 to +1 in 90 % of the intervals, at most 14.
+The indoor unit, which sends far less, reports 0 to 24.
 
 The factor 8.6 of the capacities (0x4211, 0x4212, 0x8233, 0x82A8, 0x82A9) is plausible, but not yet confirmed on other models.
 It fits a unit conversion with 1 kW = 860 kcal/h and a raw unit of 100 kcal/h: on this unit 0x82E3 reports 140 = 14.0 kW,
@@ -298,7 +303,7 @@ Below tables show the available information from these files in a concise layout
 | 0x2400 | LVAR\_NM\_?? <br/> NASA\_ALL\_LAYER\_DEVICE\_COUNT | seen in NASA data from EHS Mono HT Quiet |
 | 0x2401 | LVAR\_NM\_?? <br/>-| seen in NASA data from EHS Mono HT Quiet |
 | 0x24FB | LVAR\_NM\_?? <br/>-| seen in NASA data from EHS Mono HT Quiet |
-| 0x24FC | LVAR\_NM\_?? <br/>-| seen in NASA data from EHS Mono HT Quiet |
+| 0x24FC | LVAR\_NM\_?? <br/>-| telegrams sent since the last report |
 | 0x4000 | ENUM\_IN\_OPERATION\_POWER <br/> NASA\_POWER | Indoor unit power on/off <br/> 0 Off, 1 On, 2 On |
 | 0x4001 | ENUM\_IN\_OPERATION\_MODE <br/> NASA\_INDOOR\_OPMODE | Indoor unit control mode <br/> 0 Auto, 1 Cool, 2 Dry, 3 Fan, 4 Heat,<br/> 21 Cool Storage, 24 Hot water |
 | 0x4002 | ENUM\_IN\_OPERATION\_MODE\_REAL <br/> NASA\_INDOOR\_REAL\_OPMODE | Indoor unit current operation mode <br/> 0 Auto, 1 Cool, 2 Dry, 3 Fan, 4 Heat, <br/>11 Auto Cool, 12 Auto Dry, 13 Auto Fan,<br/>14 Auto Heat, 21 Cool Storage, 24 Hot water,<br/>255 NULL mode |
