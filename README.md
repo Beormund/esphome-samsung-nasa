@@ -476,7 +476,7 @@ text_sensor:
 | 0x4002    | ENUM_IN_OPERATION_MODE_REAL   | Real-time active mode (e.g., Heat, Cool)       |
 | 0x4066    | ENUM_IN_WATER_HEATER_MODE     | DHW mode (Economic, Standard, Power, Force)    |
 | 0x4067    | ENUM_IN_3WAY_VALVE            | Water flow diversion (Heating vs DHW Tank)     |
-| 0x8000    | ENUM_OUT_OPERATION_SERVICE_OP | Indoor unit defrost operation steps            |
+| 0x8000    | ENUM_OUT_OPERATION_SERVICE_OP | Service operation (test run, pump out/down)    |
 | 0x8001    | ENUM_OUT_OPERATION_ODU_MODE   | Outdoor unit status (Normal, Deice, Vacuum etc)|
 | 0x8061    | ENUM_OUT_DEICE_STEP_INDOOR    | Defrost cycle progress (Stage 1, 2, 3 etc)     |
 | 0x8235    | VAR_OUT_ERROR_CODE            | Full system diagnostics and error descriptions |
@@ -613,7 +613,7 @@ Here is the python entry that configures the above DHW Temperature sensor:
 | 0x440F    | NASA_ERROR_INOUT                          | Error code (low 16 bits)                |
 | 0x4423    | LVAR_IN_MINS_SINCE_INST                   | Mins since installation (unit: days)    |
 | 0x4424    | LVAR_IN_MINS_ACTIVE_SINCE_INST            | Mins active since inst. (unit: hours)   |
-| 0x4426    | LVAR_IN_4426                              | Heat pump produced energy (last minute) |
+| 0x4426    | LVAR_IN_4426                              | Heat output (W)                         |
 | 0x4427    | LVAR_IN_4427                              | Heat pump produced energy (total)       |
 | 0x8000    | ENUM_OUT_OPERATION_SERVICE_OP             | Outdoor unit service modes              |
 | 0x8001    | ENUM_OUT_OPERATION_ODU_MODE               | Outdoor unit driving Modes              |
@@ -642,17 +642,17 @@ Here is the python entry that configures the above DHW Temperature sensor:
 | 0x8247    | NASA_OUTDOOR_DEFROST_STEP                 | Defrost step (255 = no defrost)         |
 | 0x8254    | VAR_OUT_SENSOR_IPM1                       | IPM1 sensor reading (°C)                |
 | 0x8278    | VAR_OUT_SENSOR_OCT1                       | OCT1 sensor reading (°C)                |
-| 0x827A    | VAR_OUT_CONTROL_DSH1                      | DSH1 sensor reading (°C)                |
+| 0x827A    | VAR_OUT_CONTROL_DSH1                      | Calculated superheat DSH1 (K)           |
 | 0x8280    | VAR_OUT_SENSOR_TOP1                       | TOP1 sensor reading (°C)                |
 | 0x8283    | VAR_OUT___                                | Same as 0x821C, only sent on request    |
 | 0x829F    | VAR_OUT_SENSOR_SAT_TEMP_HIGH_PRESSURE     | High pressure saturation temperature    |
 | 0x82A0    | VAR_OUT_SENSOR_SAT_TEMP_LOW_PRESSURE      | Low pressure saturation temperature     |
-| 0x82DF    | VAR_OUT_SENSOR_TW1                        | TW1 sensor reading (°C)(same as 0x4238) |
-| 0x82E0    | VAR_OUT_SENSOR_TW2                        | TW2 sensor reading (°C)(same as 0x4236) |
+| 0x82DF    | VAR_OUT_SENSOR_TW1                        | TW1 water inlet (°C), corresponds to 0x4236 |
+| 0x82E0    | VAR_OUT_SENSOR_TW2                        | TW2 water outlet (°C), corresponds to 0x4238 |
 | 0x82FC    | VAR_OUT_LOAD_EVI_SOL_EEV                  | EVI solenoid expansion valve (steps)    |
 | 0x8405    | NASA_OUTDOOR_COMP1_RUNNING_TIME           | Compressor operating hours              |
 | 0x8411    | NASA_OUTDOOR_CONTROL_WATTMETER_1UNIT      | Outdoor unit inst. power consumed (w)   |
-| 0x8413    | LVAR_OUT_CONTROL_WATTMETER_1W_1MIN_SUM    | Heat pump consumed energy (last minute) |
+| 0x8413    | LVAR_OUT_CONTROL_WATTMETER_1W_1MIN_SUM    | Power input, outdoor unit + estimated indoor unit consumption (W) |
 | 0x8414    | LVAR_OUT_CONTROL_WATTMETER_ALL_UNIT_ACCUM | Heat pump consumed energy (total)       |
 
 Bear in mind that VAR_OUT type NASA Labels mean that you will need to assign the outdoor device to the component as it is the external heat pump unit that reports this data.
