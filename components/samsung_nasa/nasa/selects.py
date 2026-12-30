@@ -16,6 +16,7 @@ def select_defaults(
 ): 
     return lambda: {
         CONF_ICON: ICON_FORM_DROPDOWN,
+        NASA_OFFSET: offset,
         NASA_LAMBDA_FROM: "return {};".format("x-"+str(offset) if offset > 0 else "x"),
         NASA_LAMBDA_TO: "return {};".format("x+"+str(offset) if offset > 0 else "x")
     }

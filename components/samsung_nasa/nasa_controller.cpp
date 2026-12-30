@@ -123,14 +123,16 @@ bool NASA_Controller::read_structure(NASA_Base *component) {
 }
 
 bool NASA_Controller::reads_structure_(NASA_Base *component) const {
-  return this->structure_reads_ && !component->get_read_payload().empty();
+  return (this->structure_reads_ || component->get_message() == FSV_INFO) && !component->get_read_payload().empty();
 }
 
 void NASA_Controller::read_structures_() {
   for (auto const &pair : this->components_) {
-    std::set<std::string> addresses;  // several sensors on the same message and device need only one read
+    // several sensors with the same request to the same device need only one read
+    std::set<std::pair<std::string, std::vector<uint8_t>>> requests;
     for (auto *component : pair.second) {
-      if (this->reads_structure_(component) && addresses.insert(component->get_address()).second)
+      if (this->reads_structure_(component) &&
+          requests.insert({component->get_address(), component->get_read_payload()}).second)
         this->read_structure(component);
     }
   }

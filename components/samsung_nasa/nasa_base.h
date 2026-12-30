@@ -10,6 +10,9 @@ namespace samsung_nasa {
 
 enum class ControllerMode : uint8_t;
 
+// Answers with range and value of the FSV given in the request (indoor unit)
+static const uint16_t FSV_INFO = 0x4612;
+
 class NASA_Base {
  public:
   inline NASA_Base(const std::string label, const uint16_t message, const ControllerMode nasa_mode,

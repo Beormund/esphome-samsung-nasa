@@ -312,6 +312,47 @@ Refer to p.24 onwards of the [MIM-E03EN user manual PDF](MIM-E03EN.pdf).
 
 3031, 3041, 3051, 4023, 4031, 4032, 4061, 5022, 5041, 5051, 5081, 5091, 5094  
 
+## Read-only FSVs
+
+Number, select and switch components can change an FSV. To only display it, use the same `fsv:` with the read-only counterpart:
+
+| Writable | Read-only       | Shows                                      |
+|----------|-----------------|--------------------------------------------|
+| number   | `sensor`        | the value with its unit                    |
+| select   | `text_sensor`   | the same text as the select component      |
+| switch   | `binary_sensor` | On/Off                                     |
+
+```yaml
+sensor:
+  - platform: samsung_nasa
+    fsv: 2011
+    nasa_device_id: nasa_device_1
+    name: "Water Law (Outdoor Temp) High"
+  - platform: samsung_nasa
+    fsv: 1061   # no message of its own, read with 0x4612
+    nasa_device_id: nasa_device_1
+    name: "Water Heating Hysteresis"
+    id: fsv_1061
+
+text_sensor:
+  - platform: samsung_nasa
+    fsv: 2041
+    nasa_device_id: nasa_device_1
+    name: "Water Law Type Heating"
+
+binary_sensor:
+  - platform: samsung_nasa
+    fsv: 3031
+    nasa_device_id: nasa_device_1
+    name: "Booster Heater"
+```
+
+Unit, scaling, texts and icon come from the tables of the writable components. `accuracy_decimals` is 1 if the scaling or the step allows values in between, otherwise 0; it only sets the displayed decimals, the value itself is never rounded. Values in the YAML take precedence: `unit_of_measurement`, `accuracy_decimals`, `entity_category` (default `diagnostic`) etc. replace the default, `filters:` are applied to the scaled value and `mapping:` replaces single texts. The wrong component is reported with the right one, e.g. `Wrong component for FSV 2041. Re-implement as text_sensor`.
+
+An FSV can be used by both components at once, e.g. a `number` with `internal: true` for a lambda and a `sensor` for the display.
+
+FSVs without a message of their own (e.g. 1061–1064, 4054, 6022) are read with the [FSV info message](#reading-fsvs-with-fsv-info-0x4612), always as `sensor`. Except for 1061–1064 (K) the unit has to be set in the YAML. They are read once after boot and with `samsung_nasa.request_read`, like all FSVs.
+
 ## Text Sensor
 
 Text sensor components are read-only. They monitor internal system states and translate raw NASA protocol values into human-readable text. These are useful for Home Assistant dashboards. If no name field is provided the component will automatically provide a meaningful name
@@ -622,7 +663,7 @@ In the above automation FSV values are read 30 seconds after startup and then ev
 
 By default the read request is broadcast. With `addressed: true` the request is sent directly to the device each component belongs to, in batches of 10 messages per device. The default broadcast behaviour is unchanged.
 
-Text sensors for the structure messages under [Reading device information](#reading-device-information) can be listed as well. Their requests always go to the device, one per second.
+Text sensors for the structure messages under [Reading device information](#reading-device-information) and sensors for [FSVs without a message of their own](#reading-fsvs-with-fsv-info-0x4612) can be listed as well. Their requests always go to the device, one per second.
 
 ```yaml
       - samsung_nasa.request_read:
@@ -857,54 +898,7 @@ Some FSVs have no NASA message of their own (e.g. the hysteresis settings 1061�
 
 Values are signed 16 bit; 1061–1064 are in 0.1 K (type 0x05, range 0–70). Read only, nothing is written. Tested on an EHS Mono, the same answer format was reported for a Gen 6 unit in #125.
 
-```yaml
-text_sensor:
-  - platform: samsung_nasa
-    message: 0x4612
-    nasa_device_id: nasa_device_1   # indoor unit 20.00.00
-    name: FSV info
-    internal: true
-    on_value:
-      - lambda: |-
-          // "04 25 01 05 01 00 00 00 46 00 1E ..." -> bytes
-          std::vector<uint8_t> b;
-          for (size_t i = 0; i + 1 < x.size(); i += 3) b.push_back((uint8_t) strtol(x.substr(i, 2).c_str(), nullptr, 16));
-          if (b.size() < 11) return;
-          const int fsv = (b[0] << 8) | b[1];
-          const int16_t raw = (int16_t) ((b[9] << 8) | b[10]);
-          if (fsv == 1061) id(fsv_1061).publish_state(raw / 10.0f);
-          if (fsv == 1062) id(fsv_1062).publish_state(raw / 10.0f);
-
-sensor:
-  - platform: template
-    id: fsv_1061
-    name: FSV 1061 water heating hysteresis
-    unit_of_measurement: K
-    accuracy_decimals: 1
-  - platform: template
-    id: fsv_1062
-    name: FSV 1062 water cooling hysteresis
-    unit_of_measurement: K
-    accuracy_decimals: 1
-
-script:
-  - id: read_fsv_info
-    mode: single
-    then:
-      - samsung_nasa.send_structure:
-          nasa_device_id: nasa_device_1
-          message: 0x4612
-          data_type: read
-          payload: [0x04, 0x25, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]   # 0x0425 = 1061
-      - delay: 1500ms
-      - samsung_nasa.send_structure:
-          nasa_device_id: nasa_device_1
-          message: 0x4612
-          data_type: read
-          payload: [0x04, 0x26, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]   # 0x0426 = 1062
-```
-
-The payload is the FSV number in two bytes followed by 13 zero bytes. Settings only change at the wired controller, so reading them after boot and then e.g. hourly is enough.
+A sensor with `fsv:` does this for every FSV that has no message, see [Read-only FSVs](#read-only-fsvs). Type 0x0A and 1061–1064 are scaled by 0.1, a value of FFFF (not available) is shown as unknown. Tested with 1061–1064, 4054, 4062, 4063, 5033, 6022 and 6031 on an EHS Mono.
 
 #### 0x860B layout
 

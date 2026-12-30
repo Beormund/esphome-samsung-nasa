@@ -1,10 +1,14 @@
 import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome.components import sensor
-from esphome.const import CONF_DEFAULTS,CONF_FILTERS
+from esphome.const import (
+    CONF_DEFAULTS,
+    CONF_FILTERS,
+)
 from ..nasa.nasa import NASA_Sensor
 from ..nasa.nasa_labels import nasa_labels
 from ..nasa.const import (
+    NASA_FSV,
     NASA_LABEL,
     NASA_MESSAGE,
     NASA_MODE,
@@ -14,6 +18,7 @@ from .. import (
     NASA_CONTROLLER_ID,
     NASA_DEVICE_ID
 )
+from ..nasa.fsv_sensors import FSV_INFO_MESSAGE, FSV_NUMBER, fsv_preset
 from ..nasa.sensors import sensors
 
 
@@ -21,11 +26,14 @@ AUTO_LOAD = ["samsung_nasa"]
 DEPENDENCIES = ["samsung_nasa"]
 
 def validate(config):
-    if NASA_MESSAGE not in config:
+    if NASA_FSV in config:
+        nasa_sensor = fsv_preset(config, "sensor")
+    elif NASA_MESSAGE in config:
+        nasa_sensor = sensors.get(config[NASA_MESSAGE])
+    else:
         return config
 
     nasa_message = config[NASA_MESSAGE]
-    nasa_sensor = sensors.get(nasa_message)
 
     # --- Sensor found → Auto-Config
     if nasa_sensor is not None:
@@ -71,7 +79,10 @@ def validate(config):
 
 nasa_schema = cv.All(
     cv.Schema(
-        {cv.Required(NASA_MESSAGE): cv.hex_int},
+        {
+            cv.Optional(NASA_MESSAGE): cv.hex_int,
+            cv.Optional(NASA_FSV): FSV_NUMBER,
+        },
         extra=cv.ALLOW_EXTRA
     ),
     validate
@@ -84,6 +95,7 @@ CONFIG_SCHEMA = cv.All(
         {
             cv.GenerateID(): cv.declare_id(NASA_Sensor),
             cv.Required(NASA_MESSAGE): cv.hex_int,
+            cv.Optional(NASA_FSV): FSV_NUMBER,
             cv.Optional(CONF_FILTERS): sensor.validate_filters
         }
     )
@@ -100,5 +112,7 @@ async def to_code(config):
         config[NASA_MODE],
         device
     )
+    if NASA_FSV in config and config[NASA_MESSAGE] == FSV_INFO_MESSAGE:
+        cg.add(var_sensor.set_fsv_info(config[NASA_FSV]))
     cg.add(var_sensor.set_parent(controller))
     cg.add(controller.register_component(var_sensor))

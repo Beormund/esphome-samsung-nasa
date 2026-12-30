@@ -5,6 +5,7 @@ from esphome.const import CONF_DEFAULTS,CONF_FILTERS
 from ..nasa.nasa import NASA_BinarySensor
 from ..nasa.nasa_labels import nasa_labels
 from ..nasa.const import (
+    NASA_FSV,
     NASA_LABEL,
     NASA_MESSAGE,
     NASA_MODE,
@@ -15,17 +16,21 @@ from .. import (
     NASA_DEVICE_ID
 )
 from ..nasa.binary_sensors import binary_sensors
+from ..nasa.fsv_sensors import FSV_NUMBER, fsv_preset
 
 
 AUTO_LOAD = ["samsung_nasa"]
 DEPENDENCIES = ["samsung_nasa"]
 
 def validate(config):
-    if NASA_MESSAGE not in config:
+    if NASA_FSV in config:
+        nasa_binary_sensor = fsv_preset(config, "binary_sensor")
+    elif NASA_MESSAGE in config:
+        nasa_binary_sensor = binary_sensors.get(config[NASA_MESSAGE])
+    else:
         return config
 
     nasa_message = config[NASA_MESSAGE]
-    nasa_binary_sensor = binary_sensors.get(nasa_message)
 
     # --- Sensor found → Auto-Config
     if nasa_binary_sensor is not None:
@@ -72,7 +77,10 @@ def validate(config):
 
 nasa_schema = cv.All(
     cv.Schema(
-        {cv.Required(NASA_MESSAGE): cv.hex_int},
+        {
+            cv.Optional(NASA_MESSAGE): cv.hex_int,
+            cv.Optional(NASA_FSV): FSV_NUMBER,
+        },
         extra=cv.ALLOW_EXTRA
     ),
     validate
@@ -85,6 +93,7 @@ CONFIG_SCHEMA = cv.All(
         {
             cv.GenerateID(): cv.declare_id(NASA_BinarySensor),
             cv.Required(NASA_MESSAGE): cv.hex_int,
+            cv.Optional(NASA_FSV): FSV_NUMBER,
             cv.Optional(CONF_FILTERS): binary_sensor.validate_filters
         }
     )

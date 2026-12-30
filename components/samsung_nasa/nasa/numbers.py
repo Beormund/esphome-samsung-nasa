@@ -295,7 +295,7 @@ numbers = {
             DEVICE_CLASS_DURATION, 
             UNIT_HOUR, 
             ICON_TIMELAPSE, 
-            "return ((int16_t)x) / 60;",
+            "return ((int16_t)x) / 60.0;",
             "return (uint16_t)(x * 60);"
         )
     },
@@ -349,7 +349,7 @@ numbers = {
             DEVICE_CLASS_DURATION, 
             UNIT_HOUR, 
             ICON_TIMELAPSE,
-            "return ((int16_t)x) / 60;",
+            "return ((int16_t)x) / 60.0;",
             "return (uint16_t)(x * 60);"          
         )
     },
