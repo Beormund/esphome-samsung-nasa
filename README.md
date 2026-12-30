@@ -598,9 +598,12 @@ Here is the python entry that configures the above DHW Temperature sensor:
 | 0x4205    | VAR_IN_TEMP_EVA_IN_F                      | EVA return temperature                  |
 | 0x4206    | VAR_IN_TEMP_EVA_OUT_F                     | EVA flow temperature                    |
 | 0x420C    | NASA_INDOOR_OUTER_TEMP                    | Outdoor temperature (same as 0x8204)    |
+| 0x4211    | VAR_IN_CAPACITY_REQUEST                   | Requested capacity (kW, raw / 8.6)      |
+| 0x4212    | VAR_IN_CAPACITY_ABSOLUTE                  | Absolute capacity (kW, raw / 8.6)       |
 | 0x4236    | VAR_IN_TEMP_WATER_IN_F                    | Flow return temperature                 |
 | 0x4237    | VAR_IN_TEMP_WATER_TANK_F                  | DHW tank temperature                    |
 | 0x4238    | VAR_IN_TEMP_WATER_OUT_F                   | Flow temperature                        |
+| 0x4239    | VAR_IN_TEMP_WATER_OUT2_F                  | Water outlet temperature 2              |
 | 0x4203    | VAR_IN_TEMP_ROOM_F                        | Zone 1 room temperature                 |
 | 0x427F    | VAR_IN_TEMP_WATER_LAW_F                   | Water law target flow temperature       |
 | 0x42D4    | VAR_IN_TEMP_ZONE2_F                       | Zone 2 room temperature                 |
@@ -645,10 +648,12 @@ Here is the python entry that configures the above DHW Temperature sensor:
 | 0x827A    | VAR_OUT_CONTROL_DSH1                      | Calculated superheat DSH1 (K)           |
 | 0x8280    | VAR_OUT_SENSOR_TOP1                       | TOP1 sensor reading (°C)                |
 | 0x8283    | VAR_OUT___                                | Same as 0x821C, only sent on request    |
+| 0x8287    | VAR_OUT_INSTALL_CAPA                      | Installed capacity class (HP)           |
 | 0x829F    | VAR_OUT_SENSOR_SAT_TEMP_HIGH_PRESSURE     | High pressure saturation temperature    |
 | 0x82A0    | VAR_OUT_SENSOR_SAT_TEMP_LOW_PRESSURE      | Low pressure saturation temperature     |
 | 0x82DF    | VAR_OUT_SENSOR_TW1                        | TW1 water inlet (°C), corresponds to 0x4236 |
 | 0x82E0    | VAR_OUT_SENSOR_TW2                        | TW2 water outlet (°C), corresponds to 0x4238 |
+| 0x82E3    | VAR_OUT_PRODUCT_OPTION_CAPA               | Product capacity (kW)                   |
 | 0x82FC    | VAR_OUT_LOAD_EVI_SOL_EEV                  | EVI solenoid expansion valve (steps)    |
 | 0x8405    | NASA_OUTDOOR_COMP1_RUNNING_TIME           | Compressor operating hours              |
 | 0x8411    | NASA_OUTDOOR_CONTROL_WATTMETER_1UNIT      | Outdoor unit inst. power consumed (w)   |
@@ -663,7 +668,7 @@ Values that stand for "not available" are reported as unknown (65535 for valves 
 
 ### Breaking change: messages that are now configured automatically
 
-These messages had to be configured by hand before and are now configured automatically: 0x0202, 0x22F7, 0x420C, 0x4401, 0x440F, 0x8062, 0x8225, 0x8229, 0x822E, 0x8247, 0x8278, 0x8283, 0x82FC, 0x8405.
+These messages had to be configured by hand before and are now configured automatically: 0x0202, 0x22F7, 0x420C, 0x4211, 0x4212, 0x4239, 0x4401, 0x440F, 0x8062, 0x8225, 0x8229, 0x822E, 0x8247, 0x8278, 0x8283, 0x8287, 0x82E3, 0x82FC, 0x8405.
 
 If you already use one of them:
 
