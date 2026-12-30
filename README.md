@@ -123,6 +123,37 @@ samsung_nasa:
 
 The component sends its requests from 80.ff.00 by default. If another device on the bus already uses 80.ff.00, both receive each other's answers. With `source_address` the component uses a different address in class 80. Only answers addressed to this address are processed. Tested on an EHS Mono with 80.ff.02: reads and writes on the indoor and outdoor unit were answered and acknowledged, also while another device was sending requests from 80.ff.00 at the same time. Without the option nothing changes.
 
+### Only send changes (delta)
+
+```yaml
+samsung_nasa:
+  delta: 0
+
+sensor:
+  - platform: samsung_nasa
+    message: 0x8238
+    nasa_device_id: nasa_device_2
+    name: Compressor frequency   # delta: 0 from above
+  - platform: samsung_nasa
+    message: 0x8204
+    nasa_device_id: nasa_device_2
+    name: Outdoor temperature
+    delta: 0.2                   # its own value
+  - platform: samsung_nasa
+    message: 0x8413
+    nasa_device_id: nasa_device_2
+    name: Outdoor unit power
+    delta: null                  # every received value
+```
+
+The unit repeats many values every few seconds. `delta` is ESPHome's [delta filter](https://esphome.io/components/sensor/#delta) for all `samsung_nasa` sensors at once: `0` only drops identical values. It is added as the last filter, so averages and `timeout` before it see every received value. Text and binary sensors only publish changes anyway. Without the option nothing changes.
+
+The value is taken from the sensor (`delta:` or a delta filter in `filters:`), then from `samsung_nasa`. Set `delta: null` for sensors that need every value, for example with
+
+- `force_update: true` or a `heartbeat` filter
+- `on_value` automations that count or time the received values (`on_raw_value` still gets every value)
+- the `integration` or `total_daily_energy` platform. Their default methods assume regular values: after a long constant phase the change would be spread over the whole phase. `integration_method: left` or `method: left` fits a sensor that only sends changes.
+
 ### Debug output
 
 - `debug_log_messages`: every received value as `Src:… Dst:… 0x4238 = 326 n=1234`, plus the packets of non-notification types.
