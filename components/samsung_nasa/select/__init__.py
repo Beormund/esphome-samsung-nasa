@@ -16,6 +16,7 @@ from ..nasa.const import (
     NASA_LABEL,
     NASA_LAMBDA_FROM,
     NASA_LAMBDA_TO,
+    NASA_MAPPING,
     NASA_MESSAGE,
     NASA_MODE,
     NASA_OFFSET,
@@ -30,6 +31,17 @@ from .. import (
 
 AUTO_LOAD = ["samsung_nasa"]
 DEPENDENCIES = ["samsung_nasa"]
+
+def map_options(options, offset, mapping):
+    """Own texts for single options. The keys are the values on the bus, like in text_sensor."""
+    texts = dict(enumerate(options, offset))
+    if unknown := [key for key in mapping if key not in texts]:
+        raise cv.Invalid("Unknown value {} in mapping. Possible values: {}".format(
+            ', '.join(map(str, unknown)), ', '.join('{} = "{}"'.format(k, v) for k, v in texts.items())), path=[NASA_MAPPING])
+    options = list((texts | mapping).values())
+    if len({text.strip() for text in options} - {""}) != len(options):
+        raise cv.Invalid("Every option needs its own text, empty texts are not possible", path=[NASA_MAPPING])
+    return options
 
 def validate(config):
     if (message := config.get(NASA_MESSAGE)) is not None:
@@ -54,7 +66,9 @@ def validate(config):
     config[NASA_MODE] = nasa_select[NASA_MODE]
     config[NASA_TYPE] = "select"
     entries = nasa_select[CONF_DEFAULTS]() | nasa_select[CONF_DATA]()
-    entries.pop(NASA_OFFSET)  # only used for the texts of read-only FSVs
+    offset = entries.pop(NASA_OFFSET)
+    if (mapping := config.pop(NASA_MAPPING, None)) is not None:
+        entries[CONF_OPTIONS] = map_options(entries[CONF_OPTIONS], offset, mapping)
     for key, value in entries.items():
         config[key] = value
     if (nasa_lambda_from := config.get(NASA_LAMBDA_FROM)) is not None:
@@ -75,7 +89,8 @@ nasa_schema = cv.All(
     cv.Schema(
         {
             cv.Optional(NASA_MESSAGE): cv.hex_int,
-            cv.Optional(NASA_FSV): cv.int_range(1011, 5094)
+            cv.Optional(NASA_FSV): cv.int_range(1011, 5094),
+            cv.Optional(NASA_MAPPING): cv.Schema({cv.int_: cv.string_strict})
         },
         extra=cv.ALLOW_EXTRA,
     ),
