@@ -382,7 +382,30 @@ Unit, scaling, texts and icon come from the tables of the writable components. `
 
 An FSV can be used by both components at once, e.g. a `number` with `internal: true` for a lambda and a `sensor` for the display.
 
-FSVs without a message of their own (e.g. 1061–1064, 4054, 6022) are read with the [FSV info message](#reading-fsvs-with-fsv-info-0x4612), always as `sensor`. Except for 1061–1064 (K) the unit has to be set in the YAML. They are read once after boot and with `samsung_nasa.request_read`, like all FSVs.
+FSVs without a message of their own are read with the [FSV info message](#reading-fsvs-with-fsv-info-0x4612), once after boot and with `samsung_nasa.request_read`. They are defined in [fsv_info.py](/components/samsung_nasa/nasa/fsv_info.py) and can't be written:
+
+| FSV | Component | Meaning |
+|-----|-----------|---------|
+| 1061–1064 | `sensor` | Hysteresis: water outlet heating / cooling, room heating / cooling (K) |
+| 6022 | `sensor` | Minimum operating time after thermo-on (min) |
+| 4054 | `text_sensor` | Inverter pump, minimum PWM output (25–55 %) |
+| 4062, 4063 | `text_sensor` | Pump of zone 1 / 2 at thermo-off |
+| 5033 | `text_sensor` | Priority air to air or domestic hot water (TDM products only) |
+| 6041 | `text_sensor` | Output for a 2-way valve or a secondary pump |
+| 6031 | `binary_sensor` | Optional thermo-on/off in heating |
+
+As `sensor` all of them show the number. The meaning of 3034, 4014 and 5071 is not documented, they are only available as `sensor` with the raw value.
+
+### Language of the FSV texts
+
+`fsv_language: en` or `fsv_language: de` replaces the short texts of all FSV options by more detailed ones, for `select` and `text_sensor` alike:
+
+```yaml
+samsung_nasa:
+  fsv_language: de   # FSV 2041: "WL1 (Fußbodenheizung)" instead of "WL1"
+```
+
+Without it nothing changes. With it automations have to use the new texts. `mapping:` still replaces single texts of a `text_sensor`.
 
 ## Text Sensor
 
@@ -922,14 +945,14 @@ sensor:
 Some FSVs have no NASA message of their own (e.g. the hysteresis settings 1061–1064), but the indoor unit answers a read of the structure message 0x4612 that carries the FSV number. The answer contains range and current value:
 
 ```
-[FSV 2B] 01 [type] 01 [min 2B] [max 2B] [value 2B] 01 00 00 00
-04 25    01  05    01  00 00    00 46    00 1E     01 00 00 00   -> FSV 1061, 0..70, value 30 = 3.0 K
-07 DB    01  0A    01  FF 38    00 32    FF EC     01 00 00 00   -> FSV 2011, -20.0..5.0, value -2.0 (type 0x0A = x 0.1)
+[FSV 2B] [available] [step] [unit] [min 2B] [max 2B] [value 2B] 01 00 00 00
+04 25    01  05    01  00 00    00 46    00 1E     01 00 00 00   -> FSV 1061, 0.0..7.0, value 3.0 K, step 0.5
+07 DB    01  0A    01  FF 38    00 32    FF EC     01 00 00 00   -> FSV 2011, -20.0..5.0, value -2.0, step 1.0
 ```
 
-Values are signed 16 bit; 1061–1064 are in 0.1 K (type 0x05, range 0–70). Read only, nothing is written. Tested on an EHS Mono, the same answer format was reported for a Gen 6 unit in #125.
+Values are signed 16 bit. Unit: 0 = number, 1 = °C or K in 0.1 (step, range and value), 2 and 3 = minutes, 4 = weekday. Available: 1, or 0 for 3034, 4014, 5031, 5032, 5033, 5061 and 5071 (presumably not used by this model). An FSV that does not exist (2094) is answered with FF only. Compared for all FSVs of an EHS Mono. Read only, nothing is written. The same answer format was reported for a Gen 6 unit in #125.
 
-A sensor with `fsv:` does this for every FSV that has no message, see [Read-only FSVs](#read-only-fsvs). Type 0x0A and 1061–1064 are scaled by 0.1, a value of FFFF (not available) is shown as unknown. Tested with 1061–1064, 4054, 4062, 4063, 5033, 6022 and 6031 on an EHS Mono.
+A read-only component with `fsv:` does this for every FSV that has no message, see [Read-only FSVs](#read-only-fsvs). Values with unit 1 are scaled by 0.1, a value of FFFF (not available) is shown as unknown.
 
 #### 0x860B layout
 

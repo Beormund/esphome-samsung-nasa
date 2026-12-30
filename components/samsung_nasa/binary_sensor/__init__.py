@@ -16,7 +16,7 @@ from .. import (
     NASA_DEVICE_ID
 )
 from ..nasa.binary_sensors import binary_sensors
-from ..nasa.fsv_sensors import FSV_NUMBER, fsv_preset
+from ..nasa.fsv_sensors import FSV_INFO_MESSAGE, FSV_NUMBER, fsv_preset
 
 
 AUTO_LOAD = ["samsung_nasa"]
@@ -110,5 +110,7 @@ async def to_code(config):
         config[NASA_MODE],
         device
     )
+    if NASA_FSV in config and config[NASA_MESSAGE] == FSV_INFO_MESSAGE:
+        cg.add(var_binary_sensor.set_fsv_info(config[NASA_FSV]))
     cg.add(var_binary_sensor.set_parent(controller))
     cg.add(controller.register_component(var_binary_sensor))

@@ -23,7 +23,9 @@ class NASA_TextSensor : public text_sensor::TextSensor, public NASA_Base {
   void set_numeric_hex(bool hex) { this->numeric_hex_ = hex; }
   // Structure messages: number of zero bytes the read has to carry, 0 = not read
   void set_read_length(uint8_t length) { this->read_length_ = length; }
-  std::vector<uint8_t> get_read_payload() const override { return std::vector<uint8_t>(this->read_length_, 0); }
+  std::vector<uint8_t> get_read_payload() const override {
+    return this->fsv_info_ ? NASA_Base::get_read_payload() : std::vector<uint8_t>(this->read_length_, 0);
+  }
   void set_parent(NASA_Controller *controller);
 
   // Method to receive the lambda generated in text_sensor.py

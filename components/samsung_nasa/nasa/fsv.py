@@ -61,6 +61,7 @@ fsv = {
     3031: 0x4098,
     3032: 0x4266,
     3033: 0x4267,
+    3034: 0x4268, # meaning not documented
     # Disinfection
     3041: 0x4099,
     3042: 0x409A,
@@ -87,6 +88,7 @@ fsv = {
     4011: 0x409E,
     4012: 0x426D,
     4013: 0x426E,
+    4014: 0x426F, # meaning not documented
     # Backup Heater
     4021: 0x409F,
     4022: 0x40A0,

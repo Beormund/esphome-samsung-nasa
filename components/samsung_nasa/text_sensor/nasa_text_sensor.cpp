@@ -26,6 +26,12 @@ std::string NASA_TextSensor::format_numeric_(long value) const {
 }
 
 void NASA_TextSensor::on_receive_structure(const uint8_t *data, uint8_t size) {
+  if (this->fsv_info_ != 0) {
+    float value;
+    if (this->parse_fsv_info_(data, size, value) && !std::isnan(value))
+      this->on_receive((long) value);
+    return;
+  }
   std::string s;
   char buf[48];
   if (this->structure_format_ == 1 && size >= 7) {

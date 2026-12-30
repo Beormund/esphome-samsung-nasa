@@ -8,7 +8,9 @@ from esphome import pins
 from esphome.cpp_helpers import gpio_pin_expression
 from .nasa.const import (
     ADDRESS_CLASS_UNDEFINED,
+    FSV_LANGUAGES,
     MODELS,
+    NASA_FSV_LANGUAGE,
     NASA_MODEL
 )
 from esphome.const import (
@@ -134,7 +136,9 @@ CONFIG_SCHEMA = cv.Schema(
             # delta filter for all sensors of the component that have none of their own
             cv.Optional(CONF_DELTA): validate_delta,
             cv.Required(NASA_DEVICES): cv.ensure_list(device_schema),
-            cv.Optional(NASA_MODEL, default="STANDARD"): cv.one_of(*MODELS, upper=True)
+            cv.Optional(NASA_MODEL, default="STANDARD"): cv.one_of(*MODELS, upper=True),
+            # Texts of the FSV options, without it the short texts used so far
+            cv.Optional(NASA_FSV_LANGUAGE): cv.one_of(*FSV_LANGUAGES, lower=True)
         }
     ).extend(uart.UART_DEVICE_SCHEMA).extend(cv.polling_component_schema("30s"))
 
