@@ -16,7 +16,7 @@ from .. import (
     NASA_CONTROLLER_ID,
     NASA_DEVICE_ID
 )
-from ..nasa.fsv_sensors import FSV_NUMBER, fsv_preset
+from ..nasa.fsv_sensors import FSV_INFO_MESSAGE, FSV_NUMBER, fsv_preset
 from ..nasa.text_sensors import text_sensors
 
 CONF_STRUCTURE_FORMAT = "structure_format"
@@ -159,6 +159,9 @@ async def to_code(config):
 
     if config.get(CONF_NUMERIC_FORMAT) == "hex":
         cg.add(var.set_numeric_hex(True))
+
+    if NASA_FSV in config and config[NASA_MESSAGE] == FSV_INFO_MESSAGE:
+        cg.add(var.set_fsv_info(config[NASA_FSV]))
 
     cg.add(var.set_parent(controller))
     cg.add(controller.register_component(var))

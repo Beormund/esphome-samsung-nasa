@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath>
 #include <string>
 #include <vector>
 #include "nasa.h"
@@ -28,9 +29,34 @@ class NASA_Base {
   // Structure messages (NASA type 3): payload without message number. Ignored unless a component overrides it.
   virtual void on_receive_structure(const uint8_t *data, uint8_t size) {}
   // Payload of the read for a structure message, empty if the message is not read
-  virtual std::vector<uint8_t> get_read_payload() const { return {}; }
+  virtual std::vector<uint8_t> get_read_payload() const {
+    if (this->fsv_info_ == 0)
+      return {};
+    std::vector<uint8_t> payload(15, 0);
+    payload[0] = this->fsv_info_ >> 8;
+    payload[1] = this->fsv_info_ & 0xFF;
+    return payload;
+  }
+  // FSV without a message of its own: read with the structure message FSV_INFO
+  void set_fsv_info(uint16_t fsv) { this->fsv_info_ = fsv; }
 
  protected:
+  // Answer of FSV_INFO: [FSV 2B] [available] [step] [unit] [min 2B] [max 2B] [value 2B] 01 00 00 00
+  // The answers for all FSVs share one message number: false if this one is for another FSV
+  bool parse_fsv_info_(const uint8_t *data, uint8_t size, float &result) const {
+    if (this->fsv_info_ == 0 || size < 11 || ((data[0] << 8) | data[1]) != this->fsv_info_)
+      return false;
+    const auto word = [data](uint8_t i) { return (int16_t) ((data[i] << 8) | data[i + 1]); };
+    const int16_t min = word(5), max = word(7), value = word(9);
+    if (value == -1 && !(min < max && min <= -1 && max >= -1)) {
+      result = NAN;  // FFFF = not available, unless -1 is a valid setting of this FSV
+    } else {
+      result = data[4] == 1 ? value / 10.0f : (float) value;  // unit 1 = temperature in 0.1
+    }
+    return true;
+  }
+
+  uint16_t fsv_info_{0};
   const std::string label_;
   const uint16_t message_;
   const ControllerMode nasa_mode_;
