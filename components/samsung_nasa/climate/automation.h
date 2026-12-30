@@ -14,7 +14,7 @@ template<typename... Ts> class ClimateSetAction : public Action<Ts...> {
   ClimateSetAction(NASA_Climate *climate) : climate_(climate) {}
   TEMPLATABLE_VALUE(climate::ClimateAction, value)
 
-  void play(Ts... x) override {
+  void play(const Ts &...x) override {
     if (this->climate_->update_action(this->value_.value(x...)))
         this->climate_->publish_state();    
   }

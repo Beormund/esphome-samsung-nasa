@@ -34,7 +34,7 @@ template<typename... Ts> class NASA_Request_Read_Action : public Action<Ts...> {
   // true: send the read to each component's device address instead of broadcasting it
   void set_addressed(bool addressed) { this->addressed_ = addressed; }
 
-  void play(Ts... x) override {
+  void play(const Ts &...x) override {
     if (debug_log_messages) {
       ESP_LOGI(TAG, "Request Read Action for messages:");
     }
