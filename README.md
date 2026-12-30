@@ -287,6 +287,54 @@ Refer to p.24 onwards of the [MIM-E03EN user manual PDF](MIM-E03EN.pdf).
 
 2041, 2081, 2091, 2092, 2093, 3011, 3042, 3061, 3071, 4011, 4021, 4022, 4041, 4051, 5042, 5043
 
+### Own Texts for the Options
+
+The optional `mapping` field replaces the texts of the options, for example with your own language. It works like in [text sensors](#translations-and-mappings). You can specify all or only some of the options; the others keep their default text.
+
+```yaml
+select:
+  - platform: samsung_nasa
+    message: 0x4066
+    nasa_device_id: nasa_device_1
+    name: "Warmwasserbetrieb"
+    mapping: # <<== Optional mapping field. Specify all or a subset of the options
+      0: "Sparbetrieb"
+      1: "Standard"
+      2: "Leistung"
+      3: "Erzwungen"
+```
+
+The keys are the values of the message. The compilation stops with a list of the possible values if a key does not exist. Empty texts and the same text for two options are rejected. Automations have to use the new texts, for example in `select.set`.
+
+If several texts are available for an option, this order applies:
+
+1. your own text in `mapping`
+2. the text of [`fsv_language`](#language-of-the-fsv-texts) (FSVs only)
+3. the default text
+
+| NASA Code | FSV  | Keys and default texts |
+|-----------|------|------------------------|
+| 0x4001 | – | 0 = Auto, 1 = Cool, 2 = Dry, 3 = Fan, 4 = Heat |
+| 0x4066 | – | 0 = Economy, 1 = Standard, 2 = Power, 3 = Force |
+| 0x406F | – | 0 = Indoor Temp, 1 = Water Out |
+| 0x4093 | 2041 | 1 = WL1, 2 = WL2 |
+| 0x4094 | 2081 | 1 = WL1, 2 = WL2 |
+| 0x4095 | 2091 | 0 = None, 1 = Thermostat On/Off Only, 2 = Thermostat On/Off + WL #1, 3 = Thermostat On/Off + WL #2, 4 = Thermostat On/Off + WL #3 |
+| 0x4096 | 2092 | 0 = None, 1 = Thermostat On/Off Only, 2 = Thermostat On/Off + WL #1, 3 = Thermostat On/Off + WL #2, 4 = Thermostat On/Off + WL #3 |
+| 0x4127 | 2093 | 1 = Thermostat On/Off Only, 2 = Thermostat On/Off + WL #1, 3 = Thermostat On/Off + WL #2, 4 = Thermostat On/Off + WL #3 |
+| 0x4097 | 3011 | 0 = Off, 1 = Thermo (On) #1, 2 = Thermo (Off) #2 |
+| 0x409A | 3042 | 0 = Sunday, 1 = Monday, 2 = Tuesday, 3 = Wednesday, 4 = Thursday, 5 = Friday, 6 = Saturday, 7 = All |
+| 0x409C | 3061 | 0 = No, 1 = Solar + DHW, 2 = DHW Thermostat |
+| 0x409D | 3071 | 0 = Room, 1 = Tank |
+| 0x409E | 4011 | 0 = DHW, 1 = Heating |
+| 0x409F | 4021 | 0 = No, 1 = 2 stage backup heater, 2 = 1 stage backup heater |
+| 0x40A0 | 4022 | 0 = Both, 1 = BUH, 2 = BSH |
+| 0x40C0 | 4041 | 0 = No, 1 = Temp Difference, 2 = WL |
+| 0x40C2 | 4051 | 0 = Not use, 1 = Output 100%, 2 = Output 70% |
+| 0x40A5 | 5042 | 0 = Compressor + Booster Permitted, 1 = Compressor Only Permitted, 2 = Booster Only Permitted, 3 = None Permitted |
+| 0x40A6 | 5043 | 0 = Low, 1 = High |
+| 0x8003 | – | 1 = Cool, 2 = Heat, 3 = CoolMain, 4 = HeatMain |
+
 
 
 ## Switch  
@@ -405,7 +453,7 @@ samsung_nasa:
   fsv_language: de   # FSV 2041: "WL1 (Fußbodenheizung)" instead of "WL1"
 ```
 
-Without it nothing changes. With it automations have to use the new texts. `mapping:` still replaces single texts of a `text_sensor`.
+Without it nothing changes. With it automations have to use the new texts. `mapping:` still replaces single texts of a `select` or `text_sensor`.
 
 ## Text Sensor
 
