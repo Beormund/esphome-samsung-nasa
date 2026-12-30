@@ -282,10 +282,10 @@ sensors = {
         CONF_DEFAULTS: sensor_defaults(
             unit_of_measurement=UNIT_VOLT,
             icon=ICON_FLASH,
-            accuracy_decimals=1,
+            accuracy_decimals=2,
             device_class=DEVICE_CLASS_VOLTAGE,
             state_class=STATE_CLASS_MEASUREMENT,
-            filters=[{CONF_MULTIPLY: 0.1}]
+            filters=[{CONF_MULTIPLY: 0.01}]
         )
     },
     0x42E9: {

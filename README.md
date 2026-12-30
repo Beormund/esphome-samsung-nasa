@@ -558,7 +558,7 @@ Here is the python entry that configures the above DHW Temperature sensor:
 | 0x42D4    | VAR_IN_TEMP_ZONE2_F                       | Zone 2 room temperature                 |
 | 0x42D8    | VAR_IN_TEMP_WATER_OUTLET_ZONE1_F          | Zone 1 water outlet temperature         |
 | 0x42D9    | VAR_IN_TEMP_WATER_OUTLET_ZONE2_F          | Zone 2 water outlet temperature         |
-| 0x42E8    | VAR_IN_FLOW_SENSOR_VOLTAGE                | Flow sensor voltage                     |
+| 0x42E8    | VAR_IN_FLOW_SENSOR_VOLTAGE                | Flow sensor voltage (V)                 |
 | 0x42E9    | VAR_IN_FLOW_SENSOR_CALC                   | Flow rate sensor (l/min)                |
 | 0x4284    | NASA_INDOOR_POWER_CONSUMPTION             | Indoor unit power consumption           |
 | 0x4401    | LVAR_IN___                                | Estimated indoor unit power (W)         |
@@ -624,6 +624,14 @@ If you already use one of them:
 - A sensor without filters of its own now reports the converted value instead of the raw value, for example 41.2 instead of 412 for 0x8225.
 
 0x24FC is no longer configured as a voltage. It is the number of telegrams the device has sent since it last reported this message. The unit changes from V to none, so Home Assistant asks what to do with the old statistics.
+
+### Breaking change: flow sensor voltage
+
+0x42E8 is now the raw value divided by 100 instead of 10, for example 1.55 V instead of 15.5 V.
+
+- If you already corrected the value with your own filter such as `multiply: 0.1`, remove it. Your filters run after the automatic ones, so the value would be ten times too low.
+- Adjust automations and templates that use the old value.
+- Previously recorded values remain unchanged. Without a custom correction filter, historical readings are ten times too high.
 
 ### Raw values
 

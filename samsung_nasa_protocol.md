@@ -133,6 +133,7 @@ Checked with recorded values of one EHS Mono (AE260RNWMGG / AE140BXYDGG). Other 
 | 0x82A8, 0x82A9 | 0 or 120, both always equal. 120 / 8.6 = 13.95 kW on this 14 kW unit |
 | 0x8405 | operating hours of the compressor; matched the hours counted from 0x8238 (94 / 94.5, 90 / 90.7, 125 / 125.3, 288 / 288.4 h). Went back by 1 h once after the power had been switched off and on |
 | 0x824C | counts while the compressor runs and restarts at every defrost; unit unknown |
+| 0x42E8 | voltage of the flow sensor, value / 100 = V. With this factor the table "Water flow rate" (DC voltage to l/min) of a Samsung service manual (AE040RXEDEG, page 77, a different model series) gives the flow reported in 0x42E9 within 0.1 l/min: 325 one-minute values, 0.83 to 1.68 V, 7.6 to 24.4 l/min. With value / 10 it would be up to 17 V, the table ends at 4.7 V |
 | 0x22F7 | bus load in % |
 | 0x24FC | telegrams the device has sent since it last reported this message, not a voltage |
 
@@ -1373,7 +1374,7 @@ Below tables show the available information from these files in a concise layout
 | 0x42DC | VAR | false | Celsius <br/> division by 10 |
 | 0x42DD | VAR | false | Celsius <br/> division by 10 |
 | 0x42DE | VAR | false | Celsius <br/> division by 10 |
-| 0x42E8 | VAR | false |  division by 10 |
+| 0x42E8 | VAR | false | V <br/> division by 100 (was listed as 10), see [above](#calculated-values-and-limits) |
 | 0x42E9 | VAR | true  | division by 10 |
 | 0x42ED | VAR | true |     |
 | 0x42EE | VAR | true |     |
