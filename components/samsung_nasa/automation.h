@@ -39,19 +39,23 @@ template<typename... Ts> class NASA_Request_Read_Action : public Action<Ts...> {
       ESP_LOGI(TAG, "Request Read Action for messages:");
     }
     std::vector<uint16_t> messages;
-    std::for_each(begin(components_), end(components_), [&messages](NASA_Base *c) {
+    std::for_each(begin(components_), end(components_), [this, &messages](NASA_Base *c) {
       if (debug_log_messages) {
         ESP_LOGI(TAG, "  -> 0x%X [%s]", c->get_message(), c->get_label().c_str());
       };
-      messages.push_back(c->get_message());
+      // structure messages need a request of their own, always sent to the device
+      if (!this->controller_->read_structure(c))
+        messages.push_back(c->get_message());
     });
     if (!this->addressed_) {
       this->controller_->read(messages);
       return;
     }
     std::map<std::string, std::vector<uint16_t>> by_address;
-    for (auto *c : this->components_)
-      by_address[c->get_address()].push_back(c->get_message());
+    for (auto *c : this->components_) {
+      if (c->get_read_payload().empty())
+        by_address[c->get_address()].push_back(c->get_message());
+    }
     for (auto &entry : by_address)
       this->controller_->read_from(entry.first, entry.second);
   }

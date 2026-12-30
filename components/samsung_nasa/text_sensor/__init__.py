@@ -29,6 +29,20 @@ STRUCTURE_FORMAT_DEFAULTS = {
     0x061C: "mac",             # Wi-Fi kit MAC address, e.g. 00:00:5E:00:53:01 (documentation example)
     0x8601: "dbcode_inverter", # Inverter micom: DB91-02411A 100004 (bytes 0-3 and 8-10)
 }
+# Structure messages that are answered when read: number of zero bytes the read has to carry (tested on an EHS Mono)
+STRUCTURE_READ_LENGTHS = {
+    0x0600: 10, 0x0601: 10, 0x0602: 10, 0x0603: 10,  # product option, installation options
+    0x0605: 10,  # location
+    0x0607: 10,  # serial number
+    0x0608: 10,  # main micom
+    0x060C: 10,  # EEPROM version
+    0x061A: 10,  # product model name
+    0x061C: 1,   # Wi-Fi kit MAC address
+    0x461E: 5,   # indoor unit error history
+    0x8601: 10,  # inverter micom
+    0x860A: 1,   # outdoor unit base options
+    0x860F: 10,  # outdoor unit equipment
+}
 
 AUTO_LOAD = ["samsung_nasa"]
 DEPENDENCIES = ["samsung_nasa"]
@@ -132,6 +146,9 @@ async def to_code(config):
     fmt = config.get(CONF_STRUCTURE_FORMAT, STRUCTURE_FORMAT_DEFAULTS.get(config[NASA_MESSAGE], "hex"))
     if fmt != "hex":
         cg.add(var.set_structure_format(STRUCTURE_FORMATS[fmt]))
+
+    if config[NASA_MESSAGE] in STRUCTURE_READ_LENGTHS:
+        cg.add(var.set_read_length(STRUCTURE_READ_LENGTHS[config[NASA_MESSAGE]]))
 
     if config.get(CONF_NUMERIC_FORMAT) == "hex":
         cg.add(var.set_numeric_hex(True))

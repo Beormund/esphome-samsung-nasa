@@ -21,6 +21,9 @@ class NASA_TextSensor : public text_sensor::TextSensor, public NASA_Base {
   void set_structure_format(uint8_t format) { this->structure_format_ = format; }
   // Numeric messages without mapping: false = decimal (default), true = hex "0x04808202"
   void set_numeric_hex(bool hex) { this->numeric_hex_ = hex; }
+  // Structure messages: number of zero bytes the read has to carry, 0 = not read
+  void set_read_length(uint8_t length) { this->read_length_ = length; }
+  std::vector<uint8_t> get_read_payload() const override { return std::vector<uint8_t>(this->read_length_, 0); }
   void set_parent(NASA_Controller *controller);
 
   // Method to receive the lambda generated in text_sensor.py
@@ -33,6 +36,7 @@ class NASA_TextSensor : public text_sensor::TextSensor, public NASA_Base {
   std::string last_structure_;
   uint8_t structure_format_{0};
   bool numeric_hex_{false};
+  uint8_t read_length_{0};
 
   std::string format_numeric_(long value) const;
 };
