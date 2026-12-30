@@ -439,6 +439,8 @@ Here is the python entry that configures the above DHW Temperature sensor:
 
 | NASA Code | NASA Label                                | Description                             |
 |-----------|-------------------------------------------|-----------------------------------------|
+| 0x0202    | VAR_AD_ERROR_CODE1                        | Error code (65535 is ignored)           |
+| 0x22F7    | VAR_NM___                                 | Bus load of the device (%)              |
 | 0x24FC    | LVAR_NM_OUT_SENSOR_VOLTAGE                | Heat pump voltage                       |
 | 0x4002    | ENUM_IN_OPERATION_MODE_REAL               | Current operation mode                  |
 | 0x4038    | ENUM_IN_STATE_HUMIDITY_PERCENT            | Only available with A/C units           |
@@ -452,6 +454,7 @@ Here is the python entry that configures the above DHW Temperature sensor:
 | 0x4204    | VAR_IN_WATER_OUT_TW2                      | Similar to 0x4238 but 2 degrees lower   |
 | 0x4205    | VAR_IN_TEMP_EVA_IN_F                      | EVA return temperature                  |
 | 0x4206    | VAR_IN_TEMP_EVA_OUT_F                     | EVA flow temperature                    |
+| 0x420C    | NASA_INDOOR_OUTER_TEMP                    | Outdoor temperature (same as 0x8204)    |
 | 0x4236    | VAR_IN_TEMP_WATER_IN_F                    | Flow return temperature                 |
 | 0x4237    | VAR_IN_TEMP_WATER_TANK_F                  | DHW tank temperature                    |
 | 0x4238    | VAR_IN_TEMP_WATER_OUT_F                   | Flow temperature                        |
@@ -463,6 +466,8 @@ Here is the python entry that configures the above DHW Temperature sensor:
 | 0x42E8    | VAR_IN_FLOW_SENSOR_VOLTAGE                | Flow sensor voltage                     |
 | 0x42E9    | VAR_IN_FLOW_SENSOR_CALC                   | Flow rate sensor (l/min)                |
 | 0x4284    | NASA_INDOOR_POWER_CONSUMPTION             | Indoor unit power consumption           |
+| 0x4401    | LVAR_IN___                                | Estimated indoor unit power (W)         |
+| 0x440F    | NASA_ERROR_INOUT                          | Error code (low 16 bits)                |
 | 0x4423    | LVAR_IN_MINS_SINCE_INST                   | Mins since installation (unit: days)    |
 | 0x4424    | LVAR_IN_MINS_ACTIVE_SINCE_INST            | Mins active since inst. (unit: hours)   |
 | 0x4426    | LVAR_IN_4426                              | Heat pump produced energy (last minute) |
@@ -470,6 +475,7 @@ Here is the python entry that configures the above DHW Temperature sensor:
 | 0x8000    | ENUM_OUT_OPERATION_SERVICE_OP             | Outdoor unit service modes              |
 | 0x8001    | ENUM_OUT_OPERATION_ODU_MODE               | Outdoor unit driving Modes              |
 | 0x8061    | ENUM_OUT_DEICE_STEP_INDOOR                | Defrost operation steps                 |
+| 0x8062    | NASA_OUTDOOR_LOGICAL_DEFROST_STEP         | Defrost step (0 = no defrost)           |
 | 0x8204    | VAR_OUT_SENSOR_AIROUT                     | Outdoor temperature                     |
 | 0x8206    | VAR_OUT_SENSOR_HIGHPRESS                  | High pressure (kPa)                     |
 | 0x8208    | VAR_OUT_SENSOR_LOWPRESS                   | Low pressure (kPa)                      |
@@ -480,6 +486,9 @@ Here is the python entry that configures the above DHW Temperature sensor:
 | 0x821C    | VAR_OUT_SENSOR_DOUBLETUBE                 | Double tube temperature                 |
 | 0x821E    | VAR_OUT_SENSOR_EVIIN                      | EVI return temperature                  |
 | 0x8220    | VAR_OUT_SENSOR_EVIOUT                     | EVI flow temperature                    |
+| 0x8225    | VAR_OUT___                                | Target condensing temperature (heating) |
+| 0x8229    | VAR_OUT_LOAD_OUTEEV1                      | Main expansion valve (steps)            |
+| 0x822E    | VAR_OUT_LOAD_EVIEEV                       | EVI expansion valve (steps)             |
 | 0x8235    | VAR_OUT_ERROR_CODE                        | Error code (0 = OK)                     |
 | 0x8236    | VAR_OUT_CONTROL_ORDER_CFREQ_COMP1         | Compressor instruction frequency        |
 | 0x8237    | VAR_OUT_CONTROL_TARGET_CFREQ_COMP1        | Compressor target frequency             |
@@ -487,18 +496,73 @@ Here is the python entry that configures the above DHW Temperature sensor:
 | 0x823B    | VAR_OUT_SENSOR_DCLINK_VOLTAGE             | Inverter DC voltage input               |
 | 0x823D    | VAR_OUT_LOAD_FANRPM1                      | Outdoor fan speed (rpm)                 |
 | 0x8240    | NASA_OUTDOOR_ODU_CAPA1                    | Capacity of outdoor unit in kW          |
+| 0x8247    | NASA_OUTDOOR_DEFROST_STEP                 | Defrost step (255 = no defrost)         |
 | 0x8254    | VAR_OUT_SENSOR_IPM1                       | IPM1 sensor reading (°C)                |
+| 0x8278    | VAR_OUT_SENSOR_OCT1                       | OCT1 sensor reading (°C)                |
 | 0x827A    | VAR_OUT_CONTROL_DSH1                      | DSH1 sensor reading (°C)                |
 | 0x8280    | VAR_OUT_SENSOR_TOP1                       | TOP1 sensor reading (°C)                |
+| 0x8283    | VAR_OUT___                                | Same as 0x821C, only sent on request    |
 | 0x829F    | VAR_OUT_SENSOR_SAT_TEMP_HIGH_PRESSURE     | High pressure saturation temperature    |
 | 0x82A0    | VAR_OUT_SENSOR_SAT_TEMP_LOW_PRESSURE      | Low pressure saturation temperature     |
 | 0x82DF    | VAR_OUT_SENSOR_TW1                        | TW1 sensor reading (°C)(same as 0x4238) |
 | 0x82E0    | VAR_OUT_SENSOR_TW2                        | TW2 sensor reading (°C)(same as 0x4236) |
+| 0x82FC    | VAR_OUT_LOAD_EVI_SOL_EEV                  | EVI solenoid expansion valve (steps)    |
+| 0x8405    | NASA_OUTDOOR_COMP1_RUNNING_TIME           | Compressor operating hours              |
 | 0x8411    | NASA_OUTDOOR_CONTROL_WATTMETER_1UNIT      | Outdoor unit inst. power consumed (w)   |
 | 0x8413    | LVAR_OUT_CONTROL_WATTMETER_1W_1MIN_SUM    | Heat pump consumed energy (last minute) |
 | 0x8414    | LVAR_OUT_CONTROL_WATTMETER_ALL_UNIT_ACCUM | Heat pump consumed energy (total)       |
 
 Bear in mind that VAR_OUT type NASA Labels mean that you will need to assign the outdoor device to the component as it is the external heat pump unit that reports this data.
+
+Values that stand for "not available" are reported as unknown (65535 for valves and 0x8247, more than 100 % for the bus load). In temperatures 65535 cannot be filtered: it is also the regular raw value of -0.1 °C. A device answers with it when it does not know the message, so assign the sensor to the right device. 0x0202 and 0x22F7 are reported by both units.
+
+0x8405 is stored in the EEPROM module of the outdoor unit and starts again with a different value when the module is replaced. Home Assistant treats a lower value as a reset, but adds the difference when the count jumps up to the value of another module.
+
+### Breaking change: messages that are now configured automatically
+
+These messages had to be configured by hand before and are now configured automatically: 0x0202, 0x22F7, 0x420C, 0x4401, 0x440F, 0x8062, 0x8225, 0x8229, 0x822E, 0x8247, 0x8278, 0x8283, 0x82FC, 0x8405.
+
+If you already use one of them:
+
+- Remove your own `multiply` or `lambda` filter that converts the raw value. Your filters run after the automatic ones, so the value would be converted twice.
+- Your own `unit_of_measurement`, `device_class`, `state_class`, `accuracy_decimals`, `icon` and `entity_category` still take precedence.
+- A sensor without filters of its own now reports the converted value instead of the raw value, for example 41.2 instead of 412 for 0x8225.
+
+### Raw values
+
+The value before all filters is available with the ESPHome trigger `on_raw_value`, for example to see the upper bits of 0x440F:
+
+```yaml
+sensor:
+  - platform: samsung_nasa
+    message: 0x440F
+    nasa_device_id: nasa_device_1
+    name: "Error Code"
+    on_raw_value:
+      - sensor.template.publish:
+          id: error_code_raw
+          state: !lambda "return x;"
+  - platform: template
+    id: error_code_raw
+    name: "Error Code Raw"
+```
+
+### Capacity of the indoor units
+
+0x82A8 and 0x82A9 (total capacity of the indoor units) are not configured automatically. The factor 8.6 is plausible (1 kW = 860 kcal/h, raw unit 100 kcal/h), but has only been checked on one EHS Mono (14 kW). You can use it in your own configuration:
+
+```yaml
+sensor:
+  - platform: samsung_nasa
+    message: 0x82A8
+    nasa_device_id: nasa_device_2
+    name: "Indoor Capacity"
+    unit_of_measurement: kW
+    state_class: measurement
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.11628 # 1 / 8.6
+```
 
 ## Binary Sensor
 
