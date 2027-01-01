@@ -19,7 +19,7 @@ from ..nasa.nasa import  (
 )
 
 CODEOWNERS = ["Beormund"]
-AUTO_LOAD = ["samsung_nasa"]
+AUTO_LOAD = ["samsung_nasa", "number", "select", "sensor", "switch"]
 DEPENDENCIES = ["samsung_nasa"]
 
 ClimateAction = climate.climate_ns.enum("ClimateAction")
