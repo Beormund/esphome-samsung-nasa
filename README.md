@@ -1294,6 +1294,8 @@ The COP of a heat pump is a measure of its efficiency, specifically how much hea
 
 **Accuracy:** the examples below use the unit's own values. These are partly calculated rather than measured (internal sensors and settings made during installation) and do not cover everything, e.g. circulation pumps or a backup heater on a separate supply. For reliable values use a real electricity meter and ideally a heat meter. The examples are a starting point for a single-zone unit and need adapting to other installations (booster or backup heater, several zones, extra pumps, external meters).
 
+The optional component [`samsung_nasa_energy`](/components/samsung_nasa_energy/README.md) does the calculations of this section for you, with heat, electricity, run times and compressor starts per mode. It uses the sensors you already have.
+
 Using sensors 0x8414 (total consumed energy) and 0x4427 (total produced energy) it is possible to do a crude calculation of the overall COP of your heat pump:
 
 ```yaml
